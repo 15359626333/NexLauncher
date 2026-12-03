@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexLauncher</title>
+<style>
+:root{
+  --bg:#0d1017;--panel:#151a24;--panel2:#1b2130;--line:#262d3d;--tx:#e6ebf5;
+  --tx2:#8b98b0;--ac:#4ade80;--ac2:#22d3ee;--warn:#fbbf24;--err:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 "Segoe UI",system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+a{color:var(--ac2)}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:linear-gradient(90deg,#141b28,#0d1017);border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-weight:800;color:#0b0f14}
+h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.3px}
+.sub{font-size:12px;color:var(--tx2)}
+.spacer{flex:1}
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--tx2)}
+.badge.on{color:var(--ac);border-color:#204a32}
+main{display:grid;grid-template-columns:200px 1fr;gap:0;min-height:calc(100vh - 63px)}
+nav{border-right:1px solid var(--line);padding:14px 10px;background:#10141d}
+nav button{display:flex;width:100%;gap:10px;align-items:center;padding:9px 12px;margin-bottom:4px;background:none;border:0;border-radius:8px;color:var(--tx2);cursor:pointer;font-size:13.5px;text-align:left}
+nav button:hover{background:var(--panel);color:var(--tx)}
+nav button.act{background:var(--panel2);color:var(--tx);box-shadow:inset 2px 0 0 var(--ac)}
+section{padding:20px 24px;display:none;overflow:auto;max-height:calc(100vh - 63px)}
+section.act{display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:14px;font-weight:650;color:var(--tx)}
+input,select,textarea{background:#0f131c;border:1px solid var(--line);color:var(--tx);padding:8px 11px;border-radius:8px;font:inherit;min-width:0}
+input:focus,select:focus{outline:none;border-color:var(--ac2)}
+button.btn{background:linear-gradient(135deg,var(--ac),#34d399);color:#08120c;border:0;padding:9px 16px;border-radius:8px;font-weight:650;cursor:pointer;font-size:13.5px}
+button.btn:hover{filter:brightness(1.07)}
+button.btn.ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line);font-weight:500}
+button.btn.danger{background:#3a1d22;color:#fca5a5;border:1px solid #5d2b32}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--tx2);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--panel)}
+tr:hover td{background:#181e2a}
+.ok{color:var(--ac)}.warn{color:var(--warn)}.err{color:var(--err)}
+.muted{color:var(--tx2);font-size:12.5px}
+.bar{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .3s}
+.log{background:#080b11;border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.55 ui-monospace,Consolas,monospace;height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:#b6c2d6}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:19px;color:var(--ac)}
+.stat span{font-size:12px;color:var(--tx2)}
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:12px;background:#20293a;color:var(--tx2);margin:1px 2px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:99;display:flex;flex-direction:column;gap:8px}
+.t{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--ac2);padding:10px 14px;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.5);max-width:420px;font-size:13px}
+.t.e{border-left-color:var(--err)}.t.w{border-left-color:var(--warn)}
+.modal{position:fixed;inset:0;background:rgba(6,8,12,.78);display:none;place-items:center;z-index:98}
+.modal.act{display:grid}
+.modal>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(560px,92vw);max-height:86vh;overflow:auto}
+.code{font:26px/1 ui-monospace,Consolas,monospace;letter-spacing:5px;color:var(--ac);background:#0f131c;border:1px dashed var(--ac);border-radius:10px;padding:14px;text-align:center;margin:12px 0}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{background:var(--panel2);border:1px solid var(--line);color:var(--tx2);padding:6px 13px;border-radius:20px;cursor:pointer;font-size:12.5px}
+.tabs button.act{background:#22304a;color:var(--tx);border-color:#38507a}
+.scroll{max-height:52vh;overflow:auto}
+kbd{background:#0f131c;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:11.5px}
+@media(max-width:860px){main{grid-template-columns:1fr}nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}nav button{width:auto;white-space:nowrap}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">N</div>
+  <div><h1>NexLauncher</h1><div class="sub" id="hdrSub">轻量高性能 Minecraft 启动器</div></div>
+  <div class="spacer"></div>
+  <div class="badge" id="hdrAcc">未登录</div>
+  <div class="badge" id="hdrGame">游戏未运行</div>
+</header>
+<main>
+<nav>
+  <button class="act" data-t="home">🏠 概览</button>
+  <button data-t="ver">📦 版本</button>
+  <button data-t="mods">🧩 模组</button>
+  <button data-t="acc">👤 账号</button>
+  <button data-t="launch">🚀 启动</button>
+  <button data-t="cfg">⚙ 设置</button>
+</nav>
+<div>
+
+<section class="act" data-s="home">
+  <div class="grid g3">
+    <div class="stat"><b id="stVer">0</b><span>已安装版本</span></div>
+    <div class="stat"><b id="stMod">0</b><span>已装模组</span></div>
+    <div class="stat"><b id="stJava">0</b><span>可用 Java</span></div>
+    <div class="stat"><b id="stDisk">-</b><span>磁盘剩余</span></div>
+    <div class="stat"><b id="stAcc">0</b><span>账号数量</span></div>
+    <div class="stat"><b id="stRun">-</b><span>运行状态</span></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>进行中的任务</h3>
+    <div id="homeTasks" class="muted">暂无任务</div>
+  </div>
+  <div class="card">
+    <h3>数据目录</h3>
+    <div id="homePaths" class="muted">加载中…</div>
+  </div>
+</section>
+
+<section data-s="ver">
+  <div class="tabs">
+    <button class="act" data-vt="local">本地已装</button>
+    <button data-vt="remote">在线版本</button>
+  </div>
+  <div class="card" id="paneLocal">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">已安装版本</h3>
+      <button class="btn ghost" onclick="loadLocal()">刷新</button>
+    </div>
+    <div id="localList" class="muted">加载中…</div>
+  </div>
+  <div class="card" id="paneRemote" style="display:none">
+    <div class="row">
+      <input id="vFilter" placeholder="筛选版本，如 1.21" style="flex:1" oninput="filterRemote()">
+      <label class="muted"><input type="checkbox" id="vAll" onchange="loadRemote()"> 显示快照/历史</label>
+      <button class="btn ghost" onclick="loadRemote()">重新获取</button>
+    </div>
+    <div id="remoteList" class="muted" style="margin-top:12px">点击「在线版本」标签加载…</div>
+  </div>
+  <div class="card">
+    <h3>任务进度</h3>
+    <div id="tasks" class="muted">暂无任务</div>
+  </div>
+</section>
+
+<section data-s="mods">
+  <div class="card">
+    <div class="row">
+      <input id="mq" placeholder="在 Modrinth 搜索模组，如 sodium / iris / create" style="flex:1" onkeydown="if(event.key==='Enter')mSearch()">
+      <select id="mLoader"><option value="fabric">Fabric</option><option value="neoforge">NeoForge</option><option value="forge">Forge</option><option value="quilt">Quilt</option><option value="">不限</option></select>
+      <button class="btn" onclick="mSearch()">搜索</button>
+    </div>
+    <div class="muted" style="margin-top:8px">下载源为 Modrinth 开放接口，结果按下载量排序。</div>
+    <div id="mResult" class="scroll" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">已安装模组</h3>
+      <button class="btn ghost" onclick="loadMods()">刷新</button>
+    </div>
+    <div id="mList" class="muted">加载中…</div>
+  </div>
+</section>
+
+<section data-s="acc">
+  <div class="card">
+    <h3>微软正式账号</h3>
+    <div class="muted">设备码登录：在任意设备的浏览器打开微软页面并输入代码即可，无需本机弹窗。</div>
+    <button class="btn" style="margin-top:12px" onclick="msStart()">使用微软账号登录</button>
+  </div>
+  <div class="card">
+    <h3>离线账号（本地/离线服务器）</h3>
+    <div class="row">
+      <input id="offName" placeholder="游戏名（字母数字下划线，1-16位）" maxlength="16">
+      <button class="btn" onclick="addOffline()">添加</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">账号列表</h3>
+      <button class="btn ghost" onclick="loadAccounts()">刷新</button>
+    </div>
+    <div id="accList" class="muted">加载中…</div>
+  </div>
+</section>
+
+<section data-s="launch">
+  <div class="grid g2">
+    <div class="card">
+      <h3>启动配置</h3>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:10px">
+        <label>版本 <select id="lVer" style="width:100%"></select></label>
+        <label>账号 <select id="lAcc" style="width:100%"></select></label>
+        <label>内存（MB） <input id="lRam" type="number" min="512" step="512" value="4096" style="width:100%"></label>
+        <label>直连服务器（可选，quickPlay） <input id="lSrv" placeholder="mc.example.com:25565" style="width:100%"></label>
+        <label>游戏目录 <input id="lDir" style="width:100%"></label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" onclick="doLaunch()">🚀 启动游戏</button>
+        <button class="btn ghost" onclick="showPlan()">预览命令</button>
+        <button class="btn danger" onclick="doStop()">强制结束</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>模组加载器</h3>
+      <div class="muted">安装后生成「&lt;版本&gt;-fabric」这类继承版本，原版文件不会被改动。</div>
+      <div class="row" style="margin-top:12px">
+        <select id="ldKind"><option value="fabric">Fabric</option><option value="neoforge">NeoForge</option></select>
+        <select id="ldVer"></select>
+        <button class="btn" onclick="doLoader()">安装</button>
+      </div>
+      <div class="muted" style="margin-top:10px">Fabric 走官方 meta；NeoForge 走官方 maven 安装包。</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>游戏日志 <span class="muted" id="logMeta"></span></h3>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn ghost" onclick="loadLog(true)">刷新</button>
+      <label class="muted"><input type="checkbox" id="autoLog" checked> 自动跟随</label>
+      <button class="btn ghost" onclick="document.getElementById('log').textContent=''">清空视图</button>
+    </div>
+    <div id="log" class="log">游戏尚未启动。</div>
+  </div>
+</section>
+
+<section data-s="cfg">
+  <div class="card">
+    <h3>下载与性能</h3>
+    <div class="grid g2">
+      <label>并发下载数<input id="cWorkers" type="number" min="1" max="64"></label>
+      <label>下载源<select id="cSource"><option value="official">Mojang 官方</option><option value="bmclapi">BMCLAPI 国内镜像</option></select></label>
+      <label>默认内存（MB）<input id="cRam" type="number" min="512" step="512"></label>
+      <label>额外 JVM 参数<input id="cJvm" placeholder="-XX:+UseG1GC"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>路径与登录</h3>
+    <div class="grid g2">
+      <label>Java 路径（留空自动检测）<input id="cJava"></label>
+      <label>游戏实例目录<input id="cInstance"></label>
+      <label>微软客户端 ID（可选，留空用内置）<input id="cMs"></label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" onclick="saveCfg()">保存设置</button>
+      <button class="btn ghost" onclick="loadCfg()">放弃修改</button>
+      <button class="btn ghost" onclick="location.reload()">重载界面</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>关于</h3>
+    <div id="about" class="muted">加载中…</div>
+  </div>
+</section>
+
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="modal" id="msModal"><div>
+  <h3 style="margin:0 0 6px">微软账号登录</h3>
+  <div class="muted">1. 在浏览器打开下面的地址　2. 输入代码　3. 完成登录（本窗口保持打开）</div>
+  <div class="code" id="msCode">········</div>
+  <div style="word-break:break-all" class="muted"><a id="msUri" href="#" target="_blank">打开微软登录页</a></div>
+  <div class="bar"><i id="msBar" style="width:8%"></i></div>
+  <div id="msState" class="muted">等待授权…</div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn ghost" onclick="msCancel()">取消</button>
+    <div class="spacer"></div>
+    <button class="btn" onclick="copyCode()">复制代码</button>
+  </div>
+</div></div>
+<script>
+let REMOTE=[],LOCAL=[],MODS=[],TIDS=[],logSince=0,msTimer=null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n||0).toLocaleString('zh-CN');
+const mb=b=>{b=+b||0;return b>1073741824?(b/1073741824).toFixed(2)+' GB':b>1048576?(b/1048576).toFixed(1)+' MB':(b/1024).toFixed(0)+' KB'};
+function toast(m,k){const d=document.createElement('div');d.className='t '+(k||'');d.textContent=m;$('#toast').appendChild(d);setTimeout(()=>d.remove(),k==='e'?9000:4200)}
+async function J(u,o){const r=await fetch(u,o);const t=await r.text();let d;try{d=t?JSON.parse(t):{}}catch(e){d={error:'响应解析失败'}}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
+const post=(u,b)=>J(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(b||{})});
+
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('act'));b.classList.add('act');$$('section').forEach(s=>s.classList.toggle('act',s.dataset.s===b.dataset.t));if(b.dataset.t==='launch'){fillSelects();if($('#autoLog').checked)loadLog()}if(b.dataset.t==='mods')loadMods();if(b.dataset.t==='cfg')loadCfg();if(b.dataset.t==='home')home()});
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.remove('act'));b.classList.add('act');const r=b.dataset.vt==='local';$('#paneLocal').style.display=r?'':'none';$('#paneRemote').style.display=r?'none':'';if(!r&&!REMOTE.length)loadRemote()});
+
+async function state(){try{const d=await J('/api/state');
+  $('#hdrSub').textContent=`v${d.version} · ${d.mode} 版 · ${d.portable?'便携模式':'标准模式'}`;
+  $('#hdrAcc').textContent=d.current?d.current.name:'未登录';$('#hdrAcc').className='badge '+(d.current?'on':'');
+  $('#stVer').textContent=d.installed;$('#stDisk').textContent=mb(d.disk_free);$('#stAcc').textContent=d.accounts;
+  const run=$('#hdrGame');run.textContent=d.running?`游戏运行中 PID ${d.game.pid}`:'游戏未运行';run.className='badge '+(d.running?'on':'');
+  $('#stRun').textContent=d.running?'运行中':'未运行';
+}catch(e){}}
+
+async function loadLocal(){try{LOCAL=await J('/api/local');
+  $('#localList').innerHTML=LOCAL.length?'<table><tr><th>版本</th><th>类型</th><th>Java</th><th>占用</th><th></th></tr>'+LOCAL.map(v=>`<tr><td><b>${esc(v.id)}</b>${v.parent?` <span class="chip">继承 ${esc(v.parent)}</span>`:''}</td><td>${esc(v.type||'-')}</td><td>${v.java||'?'}</td><td class="muted">${mb(v.size)}</td><td><button class="btn ghost" onclick="useVer('${esc(v.id)}')">设为启动</button> <button class="btn danger" onclick="uninstall('${esc(v.id)}')">删除</button></td></tr>`).join('')+'</table>':'<div class="muted">还没有安装任何版本，切到「在线版本」标签下载。</div>';
+  fillSelects()}catch(e){toast(e.message,'e')}}
+
+async function loadRemote(){
+  $('#remoteList').innerHTML='<div class="muted">正在获取官方版本列表…</div>';
+  try{REMOTE=await J('/api/versions');filterRemote()}catch(e){$('#remoteList').innerHTML=`<div class="err">获取失败：${esc(e.message)}</div>`}
+}
+function filterRemote(){
+  if(!REMOTE.length)return;const q=$('#vFilter').value.trim(),all=$('#vAll').checked;
+  const list=REMOTE.filter(v=>(all||v.type==='release')&&(!q||v.id.includes(q))).slice(0,300);
+  $('#remoteList').innerHTML='<table><tr><th>版本</th><th>类型</th><th>发布</th><th></th></tr>'+list.map(v=>`<tr><td><b>${esc(v.id)}</b></td><td>${esc(v.type)}</td><td class="muted">${esc((v.release_time||'').slice(0,10))}</td><td>${v.installed?'<span class="ok">✓ 已安装</span>':`<button class="btn" onclick="install('${esc(v.id)}')">安装</button>`}</td></tr>`).join('')+'</table>'+(list.length>=300?'<div class="muted" style="margin-top:8px">结果过多，已截断，请用筛选缩小范围。</div>':'');
+}
+function install(id){post('/api/install',{id}).then(t=>{track(t.id);toast('开始安装 '+id)}).catch(e=>toast(e.message,'e'))}
+function uninstall(id){if(!confirm(`确定删除版本 ${id}？该版本的下载缓存会被移除。`))return;post('/api/uninstall',{id}).then(()=>{toast('已删除 '+id);loadLocal()}).catch(e=>toast(e.message,'e'))}
+function useVer(id){$('#lVer').value=id;$('#ldVer').value=id;$$('nav button')[1].classList.remove('act');$$('nav button')[4].classList.add('act');$$('section').forEach(s=>s.classList.toggle('act',s.dataset.s==='launch'));toast('已选择 '+id)}
+
+function track(id){if(!TIDS.includes(id))TIDS.push(id);poll()}
+async function poll(){
+  if(!TIDS.length)return;
+  const keep=[];
+  for(const id of TIDS){
+    try{const t=await J('/api/task?id='+id);renderTask(t);
+      if(t.status==='running'||t.status==='pending')keep.push(id);
+      else{if(t.status==='done')toast('完成：'+t.title);else toast('失败：'+t.title+(t.error?' — '+t.error:''),'e');loadLocal()}}
+    catch(e){}
+  }
+  TIDS=keep;
+  if(keep.length)setTimeout(poll,1200);
+}
+function renderTask(t){
+  let e=$('#t-'+t.id);
+  if(!e){e=document.createElement('div');e.id='t-'+t.id;e.className='muted';$('#tasks').prepend(e)}
+  const pct=t.total>0?Math.min(100,t.done/t.total*100):0;
+  e.innerHTML=`<div class="row" style="justify-content:space-between"><span>${esc(t.title)} <span class="chip">${esc(t.status)}</span></span><span>${t.files_done}/${t.files} 文件 · ${mb(t.done)}${t.total>0?' / '+mb(t.total):''}</span></div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  const last=(t.log||[]).slice(-1)[0];if(last)e.insertAdjacentHTML('beforeend',`<div style="opacity:.7;font-size:12px">${esc(last)}</div>`);
+  const h=$('#homeTasks');if(h&&TIDS.length)h.innerHTML=`${TIDS.length} 个任务进行中… <button class="btn ghost" onclick="document.querySelector('[data-t=ver]').click()">查看</button>`;
+}
+
+async function loadAccounts(){try{const a=await J('/api/account/list');
+  $('#accList').innerHTML=a.length?'<table><tr><th>名称</th><th>类型</th><th>状态</th><th></th></tr>'+a.map(x=>`<tr><td><b>${esc(x.Name)}</b><div class="muted">${esc(x.UUID)}</div></td><td>${esc(x.Type)}</td><td>${x.Current?'<span class="ok">当前</span>':x.Valid?'<span class="muted">可用</span>':'<span class="warn">需重新登录</span>'}</td><td>${x.Current?'':`<button class="btn ghost" onclick="useAcc('${esc(x.ID)}')">切换</button> '}<button class="btn danger" onclick="delAcc('${esc(x.ID)}')">删除</button></td></tr>`).join('')+'</table>':'<div class="muted">还没有账号。</div>';
+  fillSelects()}catch(e){toast(e.message,'e')}}
+function addOffline(){const n=$('#offName').value.trim();if(!n)return post('/api/account/offline',{name:n}).then(()=>{$('#offName').value='';loadAccounts();state();toast('已添加 '+n)}).catch(e=>toast(e.message,'e'))}
+function useAcc(id){post('/api/account/use',{id}).then(()=>{state();loadAccounts();toast('已切换账号')}).catch(e=>toast(e.message,'e'))}
+function delAcc(id){if(!confirm('删除该账号？'))return;post('/api/account/remove',{id}).then(()=>{loadAccounts();state()}).catch(e=>toast(e.message,'e'))}
+function msStart(){post('/api/account/microsoft').then(d=>{$('#msCode').textContent=d.user_code;$('#msUri').href=d.uri;$('#msUri').textContent=d.uri;$('#msModal').classList.add('act');$('#msBar').style.width='8%';$('#msState').textContent='等待你在浏览器完成授权…';msTimer=setInterval(msPoll,3000)}).catch(e=>toast(e.message,'e'))}
+async function msPoll(){try{const d=await J('/api/account/microsoft/poll');$('#msBar').style.width=Math.min(90,parseFloat($('#msBar').style.width||8)+6)+'%';$('#msState').textContent='仍在等待授权…（'+esc(d.status)+'）'}catch(e){$('#msBar').style.width='100%';$('#msState').innerHTML=`<span class="err">${esc(e.message)}</span>`;clearInterval(msTimer);setTimeout(()=>{msCancel();loadAccounts();state()},2000)}}
+function msCancel(){clearInterval(msTimer);$('#msModal').classList.remove('act')}
+function copyCode(){navigator.clipboard?.writeText($('#msCode').textContent).then(()=>toast('代码已复制'),()=>toast('请手动选择复制','w'))}
+
+async function loadMods(){try{const d=await J('/api/mods');MODS=d.files||[];
+  $('#mList').innerHTML=MODS.length?`<div class="muted" style="margin-bottom:8px">目录：${esc(d.dir)}</div><table><tr><th>文件</th><th>大小</th><th>状态</th><th></th></tr>'+MODS.map(m=>`<tr><td>${esc(m.name)}</td><td class="muted">${mb(m.size)}</td><td>${m.disabled?'<span class="warn">已禁用</span>':'<span class="ok">启用</span>'}</td><td><button class="btn ghost" onclick="toggleMod('${esc(m.name)}',${m.disabled?0:1})">${m.disabled?'启用':'禁用'}</button> <button class="btn danger" onclick="delMod('${esc(m.name)}')">删除</button></td></tr>`).join('')+'</table>':`<div class="muted">实例 mods 目录为空。<br>目录：${esc(d.dir)}</div>`;
+}catch(e){}}
+function toggleMod(n,dis){post('/api/mod/toggle',{name:n,disable:dis?1:0}).then(()=>{loadMods();toast(dis?'已禁用':'已启用')}).catch(e=>toast(e.message,'e'))}
+function delMod(n){if(!confirm('删除 '+n+'？'))return;post('/api/mod/delete',{name:n}).then(loadMods).catch(e=>toast(e.message,'e'))}
+function mSearch(){const q=$('#mq').value.trim();if(!q)return;$('#mResult').innerHTML='<div class="muted">搜索中…</div>';
+  J('/api/modsearch?q='+encodeURIComponent(q)+'&loader='+$('#mLoader').value+'&limit=25').then(r=>{
+    $('#mResult').innerHTML=r.length?'<table><tr><th>名称</th><th>说明</th><th>下载</th><th></th></tr>'+r.map(h=>`<tr><td><b>${esc(h.title)}</b><div class="muted">${esc(h.slug)} · ${esc(h.author)}</div></td><td class="muted">${esc((h.description||'').slice(0,90))}</td><td>${num(h.downloads)}</td><td><button class="btn" onclick="mInstall('${esc(h.slug)}')">安装</button></td></tr>`).join('')+'</table>':'<div class="muted">没有匹配结果。</div>'}).catch(e=>$('#mResult').innerHTML=`<div class="err">${esc(e.message)}</div>`)}
+function mInstall(slug){const v=$('#lVer').value||prompt('目标游戏版本 ID？','1.21.4');if(!v)return;post('/api/modinstall',{project:slug,version:v,loader:$('#mLoader').value}).then(t=>{track(t.id);toast('开始下载 '+slug)}).catch(e=>toast(e.message,'e'))}
+
+function fillSelects(){
+  const opts=LOCAL.map(v=>`<option value="${esc(v.id)}">${esc(v.id)}${v.parent?'（'+esc(v.parent)+'）':''}</option>`).join('');
+  ['#lVer','#ldVer'].forEach(s=>{const el=$(s),old=el.value;el.innerHTML=opts||'<option value="">（先安装版本）</option>';if(old)el.value=old});
+  J('/api/account/list').then(a=>{const el=$('#lAcc');el.innerHTML=a.map(x=>`<option value="${esc(x.ID)}">${esc(x.Name)} · ${esc(x.Type)}${x.Current?' ←当前':''}</option>`).join('')||'<option value="">（无账号）</option>'}).catch(()=>{});
+  J('/api/paths').then(d=>{if(!$('#lDir').value)$('#lDir').value=d.game_dir}).catch(()=>{});
+}
+function doLaunch(){const b=$('#lVer').value;if(!b)return toast('请先安装并选择版本','w');post('/api/launch',{version:b,account:$('#lAcc').value,ram:$('#lRam').value,server:$('#lSrv').value,dir:$('#lDir').value}).then(t=>{track(t.id);toast('正在准备启动…');setTimeout(()=>{state();loadLog()},2500)}).catch(e=>toast(e.message,'e'))}
+function doStop(){post('/api/stop').then(()=>{toast('已结束游戏进程');state()}).catch(e=>toast(e.message,'e'))}
+function showPlan(){post('/api/plan',{version:$('#lVer').value,ram:$('#lRam').value}).then(d=>{logShow('启动预览\n主类：'+d.main_class+'\n工作目录：'+d.work_dir+'\nJava：'+d.java+'\n\n'+d.args.join(' '))}).catch(e=>toast(e.message,'e'))}
+function logShow(t){$('#log').textContent=t}
+async function loadLog(manual){try{const d=await J('/api/log?since='+logSince);
+  if(d.lines&&d.lines.length){const el=$('#log');el.textContent+=d.lines.join('\n')+'\n';el.scrollTop=el.scrollHeight;logSince=d.total}
+  $('#logMeta').textContent=d.running?`运行中 PID ${d.pid}（${d.version}）`:(d.done&&d.total?`已退出${d.error?' — '+d.error:''}`:'');
+  state();
+}catch(e){if(manual)toast(e.message,'e')}}
+
+async function loadCfg(){try{const c=await J('/api/settings');
+  $('#cWorkers').value=c.max_workers;$('#cSource').value=c.download_source;$('#cRam').value=c.default_ram;
+  $('#cJvm').value=c.extra_jvm_args||'';$('#cJava').value=c.java_path||'';$('#cInstance').value=c.instance||'';$('#cMs').value=c.microsoft_client_id||'';
+  const p=await J('/api/paths');
+  $('#about').innerHTML=`构建：v${esc(p.version)} ${esc(p.mode)} 版<br>运行环境：${esc(p.os_arch)} · ${esc(p.go)}<br>数据目录：<kbd>${esc(p.data_dir)}</kbd><br>版本目录：<kbd>${esc(p.versions)}</kbd><br>日志目录：<kbd>${esc(p.logs)}</kbd><br><br>NexLauncher 为开源启动器，不含 Minecraft 游戏文件；登录使用微软官方设备码流程，账号令牌仅保存在本机数据目录。`;
+  $('#homePaths').innerHTML=`数据 <kbd>${esc(p.data_dir)}</kbd><br>实例 <kbd>${esc(p.game_dir)}</kbd><br>${p.portable?'<span class="ok">便携模式：所有数据与 exe 同目录</span>':'标准模式：数据存于系统配置目录'}`;
+}catch(e){toast(e.message,'e')}}
+function saveCfg(){post('/api/settings',{max_workers:$('#cWorkers').value,download_source:$('#cSource').value,default_ram:$('#cRam').value,extra_jvm_args:$('#cJvm').value,java_path:$('#cJava').value,instance:$('#cInstance').value,microsoft_client_id:$('#cMs').value}).then(()=>{toast('设置已保存');loadLocal()}).catch(e=>toast(e.message,'e'))}
+function home(){state();loadLocal();loadMods();J('/api/java').then(j=>$('#stJava').textContent=j.length).catch(()=>{});J('/api/tasks').then(t=>{const r=t.filter(x=>x.status==='running');$('#homeTasks').innerHTML=r.length?r.map(x=>esc(x.title)).join('<br>'):'暂无任务'}).catch(()=>{})}
+
+state();loadLocal();loadAccounts();setInterval(state,4000);
+setInterval(()=>{if($('.act[data-s=launch]')&&$('#autoLog').checked)loadLog()},1500);
+</script>
+</body>
+</html>
