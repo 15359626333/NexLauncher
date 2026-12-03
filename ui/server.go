@@ -140,6 +140,7 @@ func (s *server) routes(m *http.ServeMux) {
 	api.HandleFunc("/api/launch", s.wrap(s.apiLaunch))
 	api.HandleFunc("/api/stop", s.wrap(s.apiStop))
 	api.HandleFunc("/api/plan", s.wrap(s.apiPlan))
+	s.mountExtra(api)
 }
 
 func (s *server) wrap(h func(http.ResponseWriter, *http.Request)) http.HandlerFunc {

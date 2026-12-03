@@ -6,365 +6,951 @@
 <title>NexLauncher</title>
 <style>
 :root{
-  --bg:#0d1017;--panel:#151a24;--panel2:#1b2130;--line:#262d3d;--tx:#e6ebf5;
-  --tx2:#8b98b0;--ac:#4ade80;--ac2:#22d3ee;--warn:#fbbf24;--err:#f87171;
+  --bg:#0b0e15;--bg2:#0f1420;--panel:#141a28;--panel2:#1a2233;--line:#232e45;
+  --tx:#e8edf7;--tx2:#8fa0bd;--tx3:#5c6b88;
+  --ac:#34d399;--ac2:#22d3ee;--grad:linear-gradient(135deg,#34d399,#22d3ee);
+  --warn:#fbbf24;--err:#f87171;--ok:#34d399;
+  --r:14px;--sh:0 8px 24px rgba(0,0,0,.35);
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 "Segoe UI",system-ui,-apple-system,"Microsoft YaHei",sans-serif}
-a{color:var(--ac2)}
-header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:linear-gradient(90deg,#141b28,#0d1017);border-bottom:1px solid var(--line)}
-.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-weight:800;color:#0b0f14}
-h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.3px}
-.sub{font-size:12px;color:var(--tx2)}
-.spacer{flex:1}
-.badge{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--tx2)}
-.badge.on{color:var(--ac);border-color:#204a32}
-main{display:grid;grid-template-columns:200px 1fr;gap:0;min-height:calc(100vh - 63px)}
-nav{border-right:1px solid var(--line);padding:14px 10px;background:#10141d}
-nav button{display:flex;width:100%;gap:10px;align-items:center;padding:9px 12px;margin-bottom:4px;background:none;border:0;border-radius:8px;color:var(--tx2);cursor:pointer;font-size:13.5px;text-align:left}
-nav button:hover{background:var(--panel);color:var(--tx)}
-nav button.act{background:var(--panel2);color:var(--tx);box-shadow:inset 2px 0 0 var(--ac)}
-section{padding:20px 24px;display:none;overflow:auto;max-height:calc(100vh - 63px)}
-section.act{display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{background:radial-gradient(1200px 700px at 80% -10%,#14213a 0%,var(--bg) 55%);color:var(--tx);font:14px/1.65 "Segoe UI",system-ui,-apple-system,"Microsoft YaHei",sans-serif;min-height:100vh}
+::selection{background:#2aa77a55}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#26324d;border-radius:9px}
+::-webkit-scrollbar-track{background:transparent}
+
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:12px 20px;background:#0d1220dd;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-weight:900;color:#07120d;font-size:17px;box-shadow:0 2px 12px #34d39955}
+.tname{font-weight:700;font-size:15px;letter-spacing:.4px}
+.tsub{font-size:11.5px;color:var(--tx3)}
+.grow{flex:1}
+.pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--tx2);background:var(--panel);border:1px solid var(--line);padding:6px 13px;border-radius:99px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--tx3)}
+.dot.g{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.y{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+
+.wrap{display:flex;min-height:calc(100vh - 57px)}
+.side{width:200px;flex:none;padding:14px 10px;border-right:1px solid var(--line);background:#0c111c88}
+.side button{display:flex;width:100%;gap:11px;align-items:center;padding:10px 13px;margin-bottom:3px;background:none;border:0;border-radius:10px;color:var(--tx2);cursor:pointer;font:inherit;font-size:13.5px;text-align:left;transition:.15s}
+.side button:hover{background:var(--panel);color:var(--tx)}
+.side button.on{background:linear-gradient(90deg,#1d2c48,var(--panel));color:var(--tx);font-weight:600;box-shadow:inset 3px 0 0 var(--ac)}
+.side .grp{font-size:11px;color:var(--tx3);padding:14px 13px 6px;letter-spacing:1px}
+
+.main{flex:1;padding:22px 26px;overflow:auto;max-width:1280px}
+.page{display:none;animation:in .25s ease}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:19px;font-weight:700;margin-bottom:4px}
+.desc{color:var(--tx2);font-size:13px;margin-bottom:18px}
+
+.card{background:linear-gradient(180deg,var(--panel),#12182699);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+.card h3{font-size:14px;font-weight:650;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 .grow{flex:1}
+
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-.card h3{margin:0 0 12px;font-size:14px;font-weight:650;color:var(--tx)}
-input,select,textarea{background:#0f131c;border:1px solid var(--line);color:var(--tx);padding:8px 11px;border-radius:8px;font:inherit;min-width:0}
-input:focus,select:focus{outline:none;border-color:var(--ac2)}
-button.btn{background:linear-gradient(135deg,var(--ac),#34d399);color:#08120c;border:0;padding:9px 16px;border-radius:8px;font-weight:650;cursor:pointer;font-size:13.5px}
-button.btn:hover{filter:brightness(1.07)}
-button.btn.ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line);font-weight:500}
-button.btn.danger{background:#3a1d22;color:#fca5a5;border:1px solid #5d2b32}
-button.btn:disabled{opacity:.45;cursor:not-allowed}
+.col{display:flex;flex-direction:column;gap:6px}
+label.f{font-size:12px;color:var(--tx2)}
+input[type=text],input[type=number],input[type=password],select,textarea{background:#0d121d;border:1px solid var(--line);color:var(--tx);padding:8px 12px;border-radius:9px;font:inherit;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--ac2);box-shadow:0 0 0 3px #22d3ee22}
+input:disabled,select:disabled{opacity:.5}
+
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--grad);color:#07120d;border:0;padding:9px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;transition:.15s;box-shadow:0 2px 10px #34d39933}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px #34d39944}
+.btn:active{transform:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gh{background:var(--panel2);color:var(--tx);border:1px solid var(--line);box-shadow:none;font-weight:500}
+.btn.gh:hover{border-color:#38507a;transform:none}
+.btn.dg{background:#41222a;color:#fca5a5;border:1px solid #5d2b32;box-shadow:none;font-weight:500}
+.btn.dg:hover{background:#4d2830;transform:none}
+.btn.sm{padding:5px 11px;font-size:12px;border-radius:8px}
+
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--tx2);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--panel)}
-tr:hover td{background:#181e2a}
-.ok{color:var(--ac)}.warn{color:var(--warn)}.err{color:var(--err)}
+th{color:var(--tx3);font-weight:600;font-size:11.5px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.5px}
+td{padding:9px 10px;border-bottom:1px solid #1b2437}
+tr:hover td{background:#161f3155}
+tr:last-child td{border-bottom:0}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
 .muted{color:var(--tx2);font-size:12.5px}
-.bar{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:8px 0}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .3s}
-.log{background:#080b11;border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.55 ui-monospace,Consolas,monospace;height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:#b6c2d6}
-.grid{display:grid;gap:12px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
-.stat b{display:block;font-size:19px;color:var(--ac)}
+.dim{color:var(--tx3);font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;background:#202b44;color:var(--tx2);margin-left:4px}
+.tag.g{background:#17362a;color:#6ee7b7}.tag.y{background:#3a2e17;color:#fcd34d}.tag.r{background:#3a1d22;color:#fca5a5}.tag.b{background:#1c2f47;color:#7dd3fc}
+.empty{color:var(--tx3);text-align:center;padding:26px 0;font-size:13px}
+
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:21px;font-weight:750;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stat span{font-size:12px;color:var(--tx2)}
-.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:12px;background:#20293a;color:var(--tx2);margin:1px 2px}
-.toast{position:fixed;right:18px;bottom:18px;z-index:99;display:flex;flex-direction:column;gap:8px}
-.t{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--ac2);padding:10px 14px;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.5);max-width:420px;font-size:13px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+
+.bar{height:7px;background:#0d121d;border-radius:9px;overflow:hidden;border:1px solid #1c2740}
+.bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .35s;border-radius:9px}
+
+.log{background:#070a10;border:1px solid var(--line);border-radius:11px;padding:12px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;color:#9fb0ca;overflow:auto}
+.log.err{color:#fca5a5}
+
+.toast{position:fixed;right:18px;bottom:18px;z-index:99;display:flex;flex-direction:column;gap:8px;max-width:420px}
+.t{background:#182136f8;border:1px solid var(--line);border-left:3px solid var(--ac2);padding:11px 15px;border-radius:10px;box-shadow:var(--sh);font-size:13px;animation:tin .25s ease}
 .t.e{border-left-color:var(--err)}.t.w{border-left-color:var(--warn)}
-.modal{position:fixed;inset:0;background:rgba(6,8,12,.78);display:none;place-items:center;z-index:98}
-.modal.act{display:grid}
-.modal>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(560px,92vw);max-height:86vh;overflow:auto}
-.code{font:26px/1 ui-monospace,Consolas,monospace;letter-spacing:5px;color:var(--ac);background:#0f131c;border:1px dashed var(--ac);border-radius:10px;padding:14px;text-align:center;margin:12px 0}
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{background:var(--panel2);border:1px solid var(--line);color:var(--tx2);padding:6px 13px;border-radius:20px;cursor:pointer;font-size:12.5px}
-.tabs button.act{background:#22304a;color:var(--tx);border-color:#38507a}
-.scroll{max-height:52vh;overflow:auto}
-kbd{background:#0f131c;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:11.5px}
-@media(max-width:860px){main{grid-template-columns:1fr}nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}nav button{width:auto;white-space:nowrap}}
+@keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+.modal{position:fixed;inset:0;background:#05070bd0;display:none;place-items:center;z-index:98;backdrop-filter:blur(4px)}
+.modal.on{display:grid}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(600px,92vw);max-height:86vh;overflow:auto;box-shadow:0 20px 60px #000a}
+.mcard h3{margin-bottom:10px}
+.code{font:24px/1 ui-monospace,Consolas,monospace;letter-spacing:4px;color:var(--ok);background:#0d121d;border:1px dashed var(--ok);border-radius:11px;padding:14px;text-align:center;margin:14px 0}
+.secret{font:13px/1.4 ui-monospace,Consolas,monospace;color:#7dd3fc;background:#0d121d;border:1px solid var(--line);border-radius:9px;padding:10px;word-break:break-all;margin:10px 0}
+
+.seg{display:inline-flex;background:#0d121d;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:var(--tx2);padding:6px 15px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:var(--panel2);color:var(--tx);font-weight:600;box-shadow:0 1px 6px #0008}
+
+.chks{display:flex;gap:8px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:6px;font-size:12.5px;background:#0d121d;border:1px solid var(--line);padding:6px 11px;border-radius:99px;cursor:pointer;user-select:none}
+.chk input{accent-color:var(--ac)}
+.chk.risk.on{border-color:#5d2b32;color:#fca5a5}
+
+.skel{color:var(--tx3);padding:16px 4px;font-size:13px}
+a{color:var(--ac2)}
+kbd{background:#0d121d;border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-size:11.5px;font-family:ui-monospace,Consolas,monospace}
+@media(max-width:900px){.wrap{flex-direction:column}.side{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.side .grp{display:none}.side button{width:auto;white-space:nowrap;margin:0 4px 0 0}}
 </style>
 </head>
 <body>
-<header>
+<div class="top">
   <div class="logo">N</div>
-  <div><h1>NexLauncher</h1><div class="sub" id="hdrSub">轻量高性能 Minecraft 启动器</div></div>
-  <div class="spacer"></div>
-  <div class="badge" id="hdrAcc">未登录</div>
-  <div class="badge" id="hdrGame">游戏未运行</div>
-</header>
-<main>
-<nav>
-  <button class="act" data-t="home">🏠 概览</button>
-  <button data-t="ver">📦 版本</button>
-  <button data-t="mods">🧩 模组</button>
-  <button data-t="acc">👤 账号</button>
-  <button data-t="launch">🚀 启动</button>
-  <button data-t="cfg">⚙ 设置</button>
+  <div><div class="tname">NexLauncher</div><div class="tsub" id="hdrSub">Minecraft 启动器</div></div>
+  <div class="grow"></div>
+  <div class="pill" id="pillDisk"><span class="dot"></span>磁盘 —</div>
+  <div class="pill" id="pillAcc"><span class="dot"></span>未登录</div>
+  <div class="pill" id="pillGame"><span class="dot"></span>游戏未运行</div>
+</div>
+
+<div class="wrap">
+<nav class="side" id="nav">
+  <div class="grp">游戏</div>
+  <button data-p="home" class="on">🏠 概览</button>
+  <button data-p="ver">📦 版本</button>
+  <button data-p="pack">🗜 整合包</button>
+  <button data-p="mod">🧩 模组</button>
+  <button data-p="save">💾 存档</button>
+  <div class="grp">联机</div>
+  <button data-p="srv">🖥 服务端</button>
+  <div class="grp">系统</div>
+  <button data-p="play">🚀 启动游戏</button>
+  <button data-p="acc">👤 账号</button>
+  <button data-p="ai">🤖 AI 接入</button>
+  <button data-p="cfg">⚙️ 设置与诊断</button>
 </nav>
-<div>
 
-<section class="act" data-s="home">
-  <div class="grid g3">
-    <div class="stat"><b id="stVer">0</b><span>已安装版本</span></div>
+<div class="main">
+
+<!-- 概览 -->
+<section class="page on" data-p="home">
+  <h2>概览</h2><div class="desc">本机启动器与游戏环境一览</div>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="stat"><b id="stVer">0</b><span>已装版本</span></div>
+    <div class="stat"><b id="stPack">0</b><span>整合包</span></div>
     <div class="stat"><b id="stMod">0</b><span>已装模组</span></div>
+    <div class="stat"><b id="stSave">0</b><span>存档</span></div>
     <div class="stat"><b id="stJava">0</b><span>可用 Java</span></div>
-    <div class="stat"><b id="stDisk">-</b><span>磁盘剩余</span></div>
-    <div class="stat"><b id="stAcc">0</b><span>账号数量</span></div>
-    <div class="stat"><b id="stRun">-</b><span>运行状态</span></div>
+    <div class="stat"><b id="stAccN">0</b><span>账号</span></div>
+    <div class="stat"><b id="stDisk2">—</b><span>磁盘剩余</span></div>
+    <div class="stat"><b id="stTok">0</b><span>AI 令牌</span></div>
   </div>
-  <div class="card" style="margin-top:14px">
-    <h3>进行中的任务</h3>
-    <div id="homeTasks" class="muted">暂无任务</div>
-  </div>
-  <div class="card">
-    <h3>数据目录</h3>
-    <div id="homePaths" class="muted">加载中…</div>
-  </div>
+  <div class="card"><h3>📋 进行中的任务<span class="grow"></span><button class="btn gh sm" onclick="refreshHome()">刷新</button></h3><div id="homeTasks" class="empty">暂无任务</div></div>
+  <div class="card"><h3>🗂 数据位置</h3><div id="homePaths" class="muted">加载中…</div></div>
 </section>
 
-<section data-s="ver">
-  <div class="tabs">
-    <button class="act" data-vt="local">本地已装</button>
-    <button data-vt="remote">在线版本</button>
-  </div>
-  <div class="card" id="paneLocal">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <h3 style="margin:0">已安装版本</h3>
-      <button class="btn ghost" onclick="loadLocal()">刷新</button>
+<!-- 版本 -->
+<section class="page" data-p="ver">
+  <h2>版本管理</h2><div class="desc">安装原版、Fabric / NeoForge 加载器版本</div>
+  <div class="row" style="margin-bottom:16px">
+    <div class="seg" id="verTab">
+      <button class="on" data-v="local">本地已装</button><button data-v="online">在线版本</button>
     </div>
-    <div id="localList" class="muted">加载中…</div>
+    <div class="grow"></div>
+    <input type="text" id="vFilter" placeholder="筛选，如 1.21" style="width:150px" oninput="filterOnline()">
+    <label class="chk"><input type="checkbox" id="vAll" onchange="loadOnline()"> 快照/历史</label>
   </div>
-  <div class="card" id="paneRemote" style="display:none">
-    <div class="row">
-      <input id="vFilter" placeholder="筛选版本，如 1.21" style="flex:1" oninput="filterRemote()">
-      <label class="muted"><input type="checkbox" id="vAll" onchange="loadRemote()"> 显示快照/历史</label>
-      <button class="btn ghost" onclick="loadRemote()">重新获取</button>
-    </div>
-    <div id="remoteList" class="muted" style="margin-top:12px">点击「在线版本」标签加载…</div>
-  </div>
-  <div class="card">
-    <h3>任务进度</h3>
-    <div id="tasks" class="muted">暂无任务</div>
-  </div>
+  <div class="card" id="paneLocal"><h3>本地已安装<span class="grow"></span><button class="btn gh sm" onclick="loadLocal()">刷新</button></h3><div id="localList" class="skel">加载中…</div></div>
+  <div class="card" id="paneOnline" style="display:none"><h3>可安装版本<span class="grow"></span><button class="btn gh sm" onclick="loadOnline()">重新获取</button></h3><div id="onlineList" class="skel">切换到「在线版本」自动从 Mojang 官方获取…</div></div>
+  <div class="card"><h3>安装 / 下载进度</h3><div id="tasks" class="empty">暂无任务</div></div>
 </section>
 
-<section data-s="mods">
+<!-- 整合包 -->
+<section class="page" data-p="pack">
+  <h2>整合包（.mrpack）</h2><div class="desc">导入 Modrinth 整合包：自动安装基础版本、加载器、全部模组与配置</div>
+  <div class="card">
+    <h3>导入</h3>
+    <div class="row">
+      <input type="text" id="pkFile" placeholder="C:\下载\my-pack.mrpack（绝对路径）" style="flex:1;min-width:260px">
+      <button class="btn gh" onclick="pkInfo()">先查看信息</button>
+      <button class="btn" onclick="pkImport()">导入</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="col"><label class="f">安装为（留空自动生成）</label><input type="text" id="pkAs" placeholder="如 mypack-1.21.4" style="width:220px"></div>
+      <label class="chk"><input type="checkbox" id="pkForce"> 覆盖同名实例</label>
+    </div>
+    <div id="pkInfo" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>导出当前实例</h3>
+    <div class="row">
+      <select id="pkExpVer" style="width:220px"></select>
+      <input type="text" id="pkExpName" placeholder="整合包名称" style="width:220px">
+      <button class="btn gh" onclick="pkExport()">导出 .mrpack</button>
+    </div>
+    <div id="pkExpOut" class="dim" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><h3>任务进度</h3><div id="packTasks" class="empty">暂无任务</div></div>
+</section>
+
+<!-- 模组 -->
+<section class="page" data-p="mod">
+  <h2>模组</h2><div class="desc">Modrinth 检索安装 · 当前实例 mods 管理</div>
   <div class="card">
     <div class="row">
-      <input id="mq" placeholder="在 Modrinth 搜索模组，如 sodium / iris / create" style="flex:1" onkeydown="if(event.key==='Enter')mSearch()">
-      <select id="mLoader"><option value="fabric">Fabric</option><option value="neoforge">NeoForge</option><option value="forge">Forge</option><option value="quilt">Quilt</option><option value="">不限</option></select>
+      <input type="text" id="mq" placeholder="搜索模组，如 sodium / iris / create…" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')mSearch()">
+      <select id="mLoader"><option value="fabric">Fabric</option><option value="neoforge">NeoForge</option><option value="forge">Forge</option><option value="">不限</option></select>
       <button class="btn" onclick="mSearch()">搜索</button>
     </div>
-    <div class="muted" style="margin-top:8px">下载源为 Modrinth 开放接口，结果按下载量排序。</div>
-    <div id="mResult" class="scroll" style="margin-top:12px"></div>
+    <div id="mResult" style="margin-top:12px"></div>
   </div>
   <div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <h3 style="margin:0">已安装模组</h3>
-      <button class="btn ghost" onclick="loadMods()">刷新</button>
-    </div>
-    <div id="mList" class="muted">加载中…</div>
+    <h3>已安装模组<span class="grow"></span><button class="btn gh sm" onclick="loadMods()">刷新</button></h3>
+    <div class="muted" style="margin-bottom:8px">实例目录：<span class="mono" id="modDir">—</span></div>
+    <div id="mList" class="skel">加载中…</div>
+  </div>
+  <div class="card"><h3>下载进度</h3><div id="modTasks" class="empty">暂无任务</div></div>
+</section>
+
+<!-- 存档 -->
+<section class="page" data-p="save">
+  <h2>存档管理</h2><div class="desc">备份你的世界 · 出问题时一键回滚（回滚前自动保留当前状态）</div>
+  <div class="card">
+    <h3>存档列表<span class="grow"></span><button class="btn gh sm" onclick="loadSaves()">刷新</button></h3>
+    <div id="saveList" class="skel">加载中…</div>
+  </div>
+  <div class="card">
+    <h3>备份快照<span class="grow"></span><button class="btn gh sm" onclick="loadBackups()">刷新</button></h3>
+    <div id="bkList" class="skel">加载中…</div>
   </div>
 </section>
 
-<section data-s="acc">
+<!-- 服务端 -->
+<section class="page" data-p="srv">
+  <h2>服务端</h2><div class="desc">下载官方服务端、开服管理、外部服务器状态探测</div>
   <div class="card">
-    <h3>微软正式账号</h3>
-    <div class="muted">设备码登录：在任意设备的浏览器打开微软页面并输入代码即可，无需本机弹窗。</div>
-    <button class="btn" style="margin-top:12px" onclick="msStart()">使用微软账号登录</button>
-  </div>
-  <div class="card">
-    <h3>离线账号（本地/离线服务器）</h3>
+    <h3>安装服务端</h3>
     <div class="row">
-      <input id="offName" placeholder="游戏名（字母数字下划线，1-16位）" maxlength="16">
-      <button class="btn" onclick="addOffline()">添加</button>
+      <input type="text" id="svVer" placeholder="版本 ID，如 1.21.4" style="width:170px">
+      <input type="text" id="svName" placeholder="实例名（留空同版本号）" style="width:190px">
+      <input type="number" id="svRam" placeholder="内存 MB" value="2048" style="width:110px">
+      <button class="btn" onclick="svInstall()">下载</button>
     </div>
   </div>
   <div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <h3 style="margin:0">账号列表</h3>
-      <button class="btn ghost" onclick="loadAccounts()">刷新</button>
+    <h3>我的服务端<span class="grow"></span><button class="btn gh sm" onclick="loadServers()">刷新</button></h3>
+    <div id="svList" class="skel">加载中…</div>
+  </div>
+  <div class="card">
+    <h3>服务器 Ping 探测</h3>
+    <div class="row">
+      <input type="text" id="pingAddr" placeholder="mc.hypixel.net 或 地址:端口" style="flex:1;min-width:240px" onkeydown="if(event.key==='Enter')doPing()">
+      <button class="btn gh" onclick="doPing()">探测</button>
     </div>
-    <div id="accList" class="muted">加载中…</div>
+    <div id="pingOut" style="margin-top:10px"></div>
   </div>
 </section>
 
-<section data-s="launch">
+<!-- 启动 -->
+<section class="page" data-p="play">
+  <h2>启动游戏</h2><div class="desc">选择版本与账号，实时查看游戏日志</div>
   <div class="grid g2">
     <div class="card">
       <h3>启动配置</h3>
-      <div class="row" style="flex-direction:column;align-items:stretch;gap:10px">
-        <label>版本 <select id="lVer" style="width:100%"></select></label>
-        <label>账号 <select id="lAcc" style="width:100%"></select></label>
-        <label>内存（MB） <input id="lRam" type="number" min="512" step="512" value="4096" style="width:100%"></label>
-        <label>直连服务器（可选，quickPlay） <input id="lSrv" placeholder="mc.example.com:25565" style="width:100%"></label>
-        <label>游戏目录 <input id="lDir" style="width:100%"></label>
-      </div>
-      <div class="row" style="margin-top:14px">
-        <button class="btn" onclick="doLaunch()">🚀 启动游戏</button>
-        <button class="btn ghost" onclick="showPlan()">预览命令</button>
-        <button class="btn danger" onclick="doStop()">强制结束</button>
+      <div class="col" style="gap:12px">
+        <div class="col"><label class="f">版本</label><select id="lVer"></select></div>
+        <div class="col"><label class="f">账号</label><select id="lAcc"></select></div>
+        <div class="col"><label class="f">内存（MB）</label><input type="number" id="lRam" min="512" step="512" value="4096"></div>
+        <div class="col"><label class="f">直连服务器（可选，quickPlay）</label><input type="text" id="lSrv" placeholder="mc.example.com:25565"></div>
+        <div class="row" style="margin-top:4px">
+          <button class="btn" onclick="doLaunch()">🚀 启动游戏</button>
+          <button class="btn gh" onclick="showPlan()">预览命令</button>
+          <button class="btn dg" onclick="doStop()">强制结束</button>
+        </div>
       </div>
     </div>
     <div class="card">
-      <h3>模组加载器</h3>
-      <div class="muted">安装后生成「&lt;版本&gt;-fabric」这类继承版本，原版文件不会被改动。</div>
-      <div class="row" style="margin-top:12px">
+      <h3>安装模组加载器</h3>
+      <div class="muted">生成「版本-fabric」类继承版本，不污染原版；整合包会自动处理这一步。</div>
+      <div class="row" style="margin-top:14px">
         <select id="ldKind"><option value="fabric">Fabric</option><option value="neoforge">NeoForge</option></select>
         <select id="ldVer"></select>
         <button class="btn" onclick="doLoader()">安装</button>
       </div>
-      <div class="muted" style="margin-top:10px">Fabric 走官方 meta；NeoForge 走官方 maven 安装包。</div>
+      <div id="ldOut" class="dim" style="margin-top:10px"></div>
     </div>
   </div>
   <div class="card">
-    <h3>游戏日志 <span class="muted" id="logMeta"></span></h3>
-    <div class="row" style="margin-bottom:8px">
-      <button class="btn ghost" onclick="loadLog(true)">刷新</button>
-      <label class="muted"><input type="checkbox" id="autoLog" checked> 自动跟随</label>
-      <button class="btn ghost" onclick="document.getElementById('log').textContent=''">清空视图</button>
-    </div>
-    <div id="log" class="log">游戏尚未启动。</div>
+    <h3>游戏日志 <span class="grow"></span>
+      <label class="chk"><input type="checkbox" id="autoLog" checked> 自动跟随</label>
+      <button class="btn gh sm" onclick="clearLog()">清空视图</button>
+    </h3>
+    <div class="log" id="log" style="height:300px">游戏尚未启动。</div>
   </div>
 </section>
 
-<section data-s="cfg">
-  <div class="card">
-    <h3>下载与性能</h3>
-    <div class="grid g2">
-      <label>并发下载数<input id="cWorkers" type="number" min="1" max="64"></label>
-      <label>下载源<select id="cSource"><option value="official">Mojang 官方</option><option value="bmclapi">BMCLAPI 国内镜像</option></select></label>
-      <label>默认内存（MB）<input id="cRam" type="number" min="512" step="512"></label>
-      <label>额外 JVM 参数<input id="cJvm" placeholder="-XX:+UseG1GC"></label>
+<!-- 账号 -->
+<section class="page" data-p="acc">
+  <h2>账号</h2><div class="desc">微软正版走设备码流程 · 离线账号用于本地存档</div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>微软正版登录</h3>
+      <div class="muted">点击后输入一次性代码即可，不需要本机弹窗；账号令牌仅保存在本机。</div>
+      <div style="margin-top:14px"><button class="btn" onclick="msStart()">使用微软账号登录</button></div>
+    </div>
+    <div class="card">
+      <h3>添加离线账号</h3>
+      <div class="row">
+        <input type="text" id="offName" placeholder="游戏名（字母数字下划线）" maxlength="16" onkeydown="if(event.key==='Enter')addOffline()">
+        <button class="btn" onclick="addOffline()">添加</button>
+      </div>
     </div>
   </div>
-  <div class="card">
-    <h3>路径与登录</h3>
-    <div class="grid g2">
-      <label>Java 路径（留空自动检测）<input id="cJava"></label>
-      <label>游戏实例目录<input id="cInstance"></label>
-      <label>微软客户端 ID（可选，留空用内置）<input id="cMs"></label>
-    </div>
-    <div class="row" style="margin-top:14px">
-      <button class="btn" onclick="saveCfg()">保存设置</button>
-      <button class="btn ghost" onclick="loadCfg()">放弃修改</button>
-      <button class="btn ghost" onclick="location.reload()">重载界面</button>
-    </div>
-  </div>
-  <div class="card">
-    <h3>关于</h3>
-    <div id="about" class="muted">加载中…</div>
-  </div>
+  <div class="card"><h3>账号列表<span class="grow"></span><button class="btn gh sm" onclick="loadAccounts()">刷新</button></h3><div id="accList" class="skel">加载中…</div></div>
 </section>
 
-</div>
-</main>
+<!-- AI 接入 -->
+<section class="page" data-p="ai">
+  <h2>AI 接入</h2><div class="desc">签发带权限范围的访问令牌，把令牌和技能说明交给 AI，AI 即可在你授权的范围内驱动启动器</div>
+  <div class="card">
+    <h3>接口状态</h3>
+    <div id="aiStatus" class="muted">检测中…</div>
+    <div class="row" style="margin-top:10px">
+      <div class="col"><label class="f">监听端口（改后重启生效）</label><div class="row"><input type="number" id="aiPort" min="1024" max="65535" style="width:110px"><button class="btn gh sm" onclick="setPort()">保存</button></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>签发新令牌</h3>
+    <div class="row">
+      <input type="text" id="tkName" placeholder="用途，如「我的AI助手」" style="width:220px">
+      <input type="number" id="tkDays" placeholder="有效天数，0=永久" min="0" value="30" style="width:150px">
+    </div>
+    <div class="chks" id="tkScopes" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:12px">
+      <span class="dim">快速选择：</span>
+      <button class="btn gh sm" onclick="preset('readonly')">只读</button>
+      <button class="btn gh sm" onclick="preset('manage')">管理安装</button>
+      <button class="btn gh sm" onclick="preset('full-play')">可玩全套</button>
+      <button class="btn gh sm" onclick="preset('admin')">全部权限</button>
+      <div class="grow"></div>
+      <button class="btn" onclick="issueToken()">🔑 签发令牌</button>
+    </div>
+  </div>
+  <div class="card"><h3>已有令牌<span class="grow"></span><button class="btn gh sm" onclick="loadTokens()">刷新</button></h3><div id="tkList" class="skel">加载中…</div></div>
+</section>
+
+<!-- 设置与诊断 -->
+<section class="page" data-p="cfg">
+  <h2>设置与诊断</h2><div class="desc">下载、性能与运行环境</div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>下载与性能</h3>
+      <div class="col" style="gap:11px">
+        <div class="row"><div class="col" style="flex:1"><label class="f">并发下载数（1-64）</label><input type="number" id="cWorkers" min="1" max="64"></div>
+        <div class="col" style="flex:1"><label class="f">默认内存 MB</label><input type="number" id="cRam" min="512" step="512"></div></div>
+        <div class="col"><label class="f">下载源</label><select id="cSource"><option value="official">Mojang 官方（稳定）</option><option value="bmclapi">BMCLAPI 国内镜像（自动降级）</option></select></div>
+        <div class="col"><label class="f">额外 JVM 参数</label><input type="text" id="cJvm" placeholder="-XX:+UseG1GC"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>路径与登录</h3>
+      <div class="col" style="gap:11px">
+        <div class="col"><label class="f">Java 路径（留空自动检测/下载）</label><input type="text" id="cJava"></div>
+        <div class="col"><label class="f">游戏实例目录（留空默认）</label><input type="text" id="cInstance"></div>
+        <div class="col"><label class="f">微软客户端 ID（可选，建议自有 Azure 应用）</label><input type="text" id="cMs"></div>
+      </div>
+    </div>
+  </div>
+  <div class="row" style="margin:-6px 0 16px">
+    <button class="btn" onclick="saveCfg()">保存设置</button>
+    <button class="btn gh" onclick="loadCfg()">放弃修改</button>
+    <button class="btn gh" onclick="location.reload()">重载界面</button>
+  </div>
+  <div class="card">
+    <h3>🩺 环境体检<span class="grow"></span><button class="btn gh sm" onclick="runDoctor()">开始体检</button></h3>
+    <div id="doctorOut" class="muted">检查内存、磁盘、Java、已装版本完整性。</div>
+  </div>
+  <div class="card">
+    <h3>💥 崩溃分析<span class="grow"></span><button class="btn gh sm" onclick="runCrash()">分析最新崩溃</button></h3>
+    <div id="crashOut" class="muted">若游戏崩溃过，读取 crash-reports 最新文件并给出可能原因与修复建议。</div>
+  </div>
+  <div class="card"><h3>关于</h3><div id="about" class="muted">加载中…</div></div>
+</section>
+
+</div><!-- /main -->
+</div><!-- /wrap -->
+
 <div class="toast" id="toast"></div>
-<div class="modal" id="msModal"><div>
-  <h3 style="margin:0 0 6px">微软账号登录</h3>
-  <div class="muted">1. 在浏览器打开下面的地址　2. 输入代码　3. 完成登录（本窗口保持打开）</div>
+
+<!-- 微软登录弹窗 -->
+<div class="modal" id="msModal"><div class="mcard">
+  <h3>微软账号登录</h3>
+  <div class="muted">① 在任意设备浏览器打开下方链接　② 输入代码　③ 完成授权（保持本页打开）</div>
   <div class="code" id="msCode">········</div>
-  <div style="word-break:break-all" class="muted"><a id="msUri" href="#" target="_blank">打开微软登录页</a></div>
-  <div class="bar"><i id="msBar" style="width:8%"></i></div>
-  <div id="msState" class="muted">等待授权…</div>
-  <div class="row" style="margin-top:14px">
-    <button class="btn ghost" onclick="msCancel()">取消</button>
-    <div class="spacer"></div>
-    <button class="btn" onclick="copyCode()">复制代码</button>
+  <div style="word-break:break-all"><a id="msUri" href="#" target="_blank" class="mono">打开微软登录页</a></div>
+  <div class="bar" style="margin-top:14px"><i id="msBar" style="width:10%"></i></div>
+  <div id="msState" class="dim" style="margin-top:8px">等待授权…</div>
+  <div class="row" style="margin-top:16px">
+    <button class="btn gh" onclick="copyText(el('msCode').textContent,'代码已复制')">复制代码</button>
+    <div class="grow"></div>
+    <button class="btn dg" onclick="msCancel()">取消</button>
   </div>
 </div></div>
+
+<!-- 令牌签发成功弹窗 -->
+<div class="modal" id="tkModal"><div class="mcard">
+  <h3>🔑 令牌已生成</h3>
+  <div class="muted">令牌原文<b>只显示这一次</b>，关闭后无法找回。已自动拼好「交给 AI 的配置块」，直接复制发给 AI 即可。</div>
+  <div class="secret" id="tkSecret">—</div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn" onclick="copyConfig()">📋 复制 AI 配置块</button>
+    <button class="btn gh" onclick="copyText(el('tkSecret').textContent,'令牌已复制')">只复制令牌</button>
+    <div class="grow"></div>
+    <button class="btn dg" onclick="closeModal('tkModal')">我已保存，关闭</button>
+  </div>
+</div></div>
+
+<!-- 技能文本弹窗 -->
+<div class="modal" id="skModal"><div class="mcard">
+  <h3>AI 技能说明（SKILL.md）</h3>
+  <div class="muted">这份文本告诉 AI 如何调用本机接口。配合令牌一起发给 AI 即可。以下配置块已包含令牌。</div>
+  <div class="secret" id="skText" style="max-height:320px;overflow:auto;white-space:pre-wrap">—</div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn" onclick="copyText(cfgCache,'配置块已复制（含令牌，勿外传）')">复制完整配置块</button>
+    <div class="grow"></div>
+    <button class="btn gh" onclick="closeModal('skModal')">关闭</button>
+  </div>
+</div></div>
+
 <script>
-let REMOTE=[],LOCAL=[],MODS=[],TIDS=[],logSince=0,msTimer=null;
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=n=>Number(n||0).toLocaleString('zh-CN');
-const mb=b=>{b=+b||0;return b>1073741824?(b/1073741824).toFixed(2)+' GB':b>1048576?(b/1048576).toFixed(1)+' MB':(b/1024).toFixed(0)+' KB'};
-function toast(m,k){const d=document.createElement('div');d.className='t '+(k||'');d.textContent=m;$('#toast').appendChild(d);setTimeout(()=>d.remove(),k==='e'?9000:4200)}
-async function J(u,o){const r=await fetch(u,o);const t=await r.text();let d;try{d=t?JSON.parse(t):{}}catch(e){d={error:'响应解析失败'}}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
-const post=(u,b)=>J(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(b||{})});
+"use strict";
+/* ============ 基础工具（避免嵌套模板字符串） ============ */
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(n){return Number(n||0).toLocaleString('zh-CN')}
+function mb(b){b=+b||0;if(b>1073741824)return (b/1073741824).toFixed(2)+' GB';if(b>1048576)return (b/1048576).toFixed(1)+' MB';return (b/1024).toFixed(0)+' KB'}
+function ts(sec){if(!sec)return '—';var d=new Date(sec<1e11?sec*1000:sec);var z=function(x){return (x<10?'0':'')+x};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())}
+function toast(msg,k){var d=document.createElement('div');d.className='t '+(k||'');d.textContent=msg;el('toast').appendChild(d);setTimeout(function(){d.remove()},k==='e'?9000:4500)}
+function copyText(t,tip){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast(tip||'已复制')},function(){toast('复制失败，请手动选择','w')})}else{toast('浏览器不支持剪贴板，请手动复制','w')}}
+function closeModal(id){el(id).classList.remove('on')}
+async function J(url,opt){var r=await fetch(url,opt);var txt=await r.text();var d={};try{d=txt?JSON.parse(txt):{}}catch(e){d={error:'响应解析失败'}}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
+function post(url,body){return J(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body||{})})}
+function get(url){return J(url)}
 
-$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('act'));b.classList.add('act');$$('section').forEach(s=>s.classList.toggle('act',s.dataset.s===b.dataset.t));if(b.dataset.t==='launch'){fillSelects();if($('#autoLog').checked)loadLog()}if(b.dataset.t==='mods')loadMods();if(b.dataset.t==='cfg')loadCfg();if(b.dataset.t==='home')home()});
-$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.remove('act'));b.classList.add('act');const r=b.dataset.vt==='local';$('#paneLocal').style.display=r?'':'none';$('#paneRemote').style.display=r?'none':'';if(!r&&!REMOTE.length)loadRemote()});
-
-async function state(){try{const d=await J('/api/state');
-  $('#hdrSub').textContent=`v${d.version} · ${d.mode} 版 · ${d.portable?'便携模式':'标准模式'}`;
-  $('#hdrAcc').textContent=d.current?d.current.name:'未登录';$('#hdrAcc').className='badge '+(d.current?'on':'');
-  $('#stVer').textContent=d.installed;$('#stDisk').textContent=mb(d.disk_free);$('#stAcc').textContent=d.accounts;
-  const run=$('#hdrGame');run.textContent=d.running?`游戏运行中 PID ${d.game.pid}`:'游戏未运行';run.className='badge '+(d.running?'on':'');
-  $('#stRun').textContent=d.running?'运行中':'未运行';
-}catch(e){}}
-
-async function loadLocal(){try{LOCAL=await J('/api/local');
-  $('#localList').innerHTML=LOCAL.length?'<table><tr><th>版本</th><th>类型</th><th>Java</th><th>占用</th><th></th></tr>'+LOCAL.map(v=>`<tr><td><b>${esc(v.id)}</b>${v.parent?` <span class="chip">继承 ${esc(v.parent)}</span>`:''}</td><td>${esc(v.type||'-')}</td><td>${v.java||'?'}</td><td class="muted">${mb(v.size)}</td><td><button class="btn ghost" onclick="useVer('${esc(v.id)}')">设为启动</button> <button class="btn danger" onclick="uninstall('${esc(v.id)}')">删除</button></td></tr>`).join('')+'</table>':'<div class="muted">还没有安装任何版本，切到「在线版本」标签下载。</div>';
-  fillSelects()}catch(e){toast(e.message,'e')}}
-
-async function loadRemote(){
-  $('#remoteList').innerHTML='<div class="muted">正在获取官方版本列表…</div>';
-  try{REMOTE=await J('/api/versions');filterRemote()}catch(e){$('#remoteList').innerHTML=`<div class="err">获取失败：${esc(e.message)}</div>`}
+/* ============ 标签页切换 ============ */
+var PAGES=['home','ver','pack','mod','save','srv','play','acc','ai','cfg'];
+var loaded={};
+function go(p){
+  PAGES.forEach(function(x){
+    var btn=document.querySelector('#nav button[data-p='+x+']');
+    if(btn)btn.classList.toggle('on',x===p);
+    var sec=document.querySelector('.page[data-p='+x+']');
+    if(sec)sec.classList.toggle('on',x===p);
+  });
+  onShow(p);
 }
-function filterRemote(){
-  if(!REMOTE.length)return;const q=$('#vFilter').value.trim(),all=$('#vAll').checked;
-  const list=REMOTE.filter(v=>(all||v.type==='release')&&(!q||v.id.includes(q))).slice(0,300);
-  $('#remoteList').innerHTML='<table><tr><th>版本</th><th>类型</th><th>发布</th><th></th></tr>'+list.map(v=>`<tr><td><b>${esc(v.id)}</b></td><td>${esc(v.type)}</td><td class="muted">${esc((v.release_time||'').slice(0,10))}</td><td>${v.installed?'<span class="ok">✓ 已安装</span>':`<button class="btn" onclick="install('${esc(v.id)}')">安装</button>`}</td></tr>`).join('')+'</table>'+(list.length>=300?'<div class="muted" style="margin-top:8px">结果过多，已截断，请用筛选缩小范围。</div>':'');
-}
-function install(id){post('/api/install',{id}).then(t=>{track(t.id);toast('开始安装 '+id)}).catch(e=>toast(e.message,'e'))}
-function uninstall(id){if(!confirm(`确定删除版本 ${id}？该版本的下载缓存会被移除。`))return;post('/api/uninstall',{id}).then(()=>{toast('已删除 '+id);loadLocal()}).catch(e=>toast(e.message,'e'))}
-function useVer(id){$('#lVer').value=id;$('#ldVer').value=id;$$('nav button')[1].classList.remove('act');$$('nav button')[4].classList.add('act');$$('section').forEach(s=>s.classList.toggle('act',s.dataset.s==='launch'));toast('已选择 '+id)}
-
-function track(id){if(!TIDS.includes(id))TIDS.push(id);poll()}
-async function poll(){
-  if(!TIDS.length)return;
-  const keep=[];
-  for(const id of TIDS){
-    try{const t=await J('/api/task?id='+id);renderTask(t);
-      if(t.status==='running'||t.status==='pending')keep.push(id);
-      else{if(t.status==='done')toast('完成：'+t.title);else toast('失败：'+t.title+(t.error?' — '+t.error:''),'e');loadLocal()}}
-    catch(e){}
-  }
-  TIDS=keep;
-  if(keep.length)setTimeout(poll,1200);
-}
-function renderTask(t){
-  let e=$('#t-'+t.id);
-  if(!e){e=document.createElement('div');e.id='t-'+t.id;e.className='muted';$('#tasks').prepend(e)}
-  const pct=t.total>0?Math.min(100,t.done/t.total*100):0;
-  e.innerHTML=`<div class="row" style="justify-content:space-between"><span>${esc(t.title)} <span class="chip">${esc(t.status)}</span></span><span>${t.files_done}/${t.files} 文件 · ${mb(t.done)}${t.total>0?' / '+mb(t.total):''}</span></div><div class="bar"><i style="width:${pct}%"></i></div>`;
-  const last=(t.log||[]).slice(-1)[0];if(last)e.insertAdjacentHTML('beforeend',`<div style="opacity:.7;font-size:12px">${esc(last)}</div>`);
-  const h=$('#homeTasks');if(h&&TIDS.length)h.innerHTML=`${TIDS.length} 个任务进行中… <button class="btn ghost" onclick="document.querySelector('[data-t=ver]').click()">查看</button>`;
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest?ev.target.closest('#nav button[data-p]'):null;
+  if(b)go(b.getAttribute('data-p'));
+});
+function onShow(p){
+  if(p==='home')refreshHome();
+  if(p==='ver'){loadLocal()}
+  if(p==='mod'){loadMods()}
+  if(p==='save'){loadSaves();loadBackups()}
+  if(p==='srv'){loadServers()}
+  if(p==='play'){fillVersionSelects()}
+  if(p==='acc'){loadAccounts()}
+  if(p==='ai'){loadAgent()}
+  if(p==='cfg'){loadCfg()}
 }
 
-async function loadAccounts(){try{const a=await J('/api/account/list');
-  $('#accList').innerHTML=a.length?'<table><tr><th>名称</th><th>类型</th><th>状态</th><th></th></tr>'+a.map(x=>`<tr><td><b>${esc(x.Name)}</b><div class="muted">${esc(x.UUID)}</div></td><td>${esc(x.Type)}</td><td>${x.Current?'<span class="ok">当前</span>':x.Valid?'<span class="muted">可用</span>':'<span class="warn">需重新登录</span>'}</td><td>${x.Current?'':`<button class="btn ghost" onclick="useAcc('${esc(x.ID)}')">切换</button> '}<button class="btn danger" onclick="delAcc('${esc(x.ID)}')">删除</button></td></tr>`).join('')+'</table>':'<div class="muted">还没有账号。</div>';
-  fillSelects()}catch(e){toast(e.message,'e')}}
-function addOffline(){const n=$('#offName').value.trim();if(!n)return post('/api/account/offline',{name:n}).then(()=>{$('#offName').value='';loadAccounts();state();toast('已添加 '+n)}).catch(e=>toast(e.message,'e'))}
-function useAcc(id){post('/api/account/use',{id}).then(()=>{state();loadAccounts();toast('已切换账号')}).catch(e=>toast(e.message,'e'))}
-function delAcc(id){if(!confirm('删除该账号？'))return;post('/api/account/remove',{id}).then(()=>{loadAccounts();state()}).catch(e=>toast(e.message,'e'))}
-function msStart(){post('/api/account/microsoft').then(d=>{$('#msCode').textContent=d.user_code;$('#msUri').href=d.uri;$('#msUri').textContent=d.uri;$('#msModal').classList.add('act');$('#msBar').style.width='8%';$('#msState').textContent='等待你在浏览器完成授权…';msTimer=setInterval(msPoll,3000)}).catch(e=>toast(e.message,'e'))}
-async function msPoll(){try{const d=await J('/api/account/microsoft/poll');$('#msBar').style.width=Math.min(90,parseFloat($('#msBar').style.width||8)+6)+'%';$('#msState').textContent='仍在等待授权…（'+esc(d.status)+'）'}catch(e){$('#msBar').style.width='100%';$('#msState').innerHTML=`<span class="err">${esc(e.message)}</span>`;clearInterval(msTimer);setTimeout(()=>{msCancel();loadAccounts();state()},2000)}}
-function msCancel(){clearInterval(msTimer);$('#msModal').classList.remove('act')}
-function copyCode(){navigator.clipboard?.writeText($('#msCode').textContent).then(()=>toast('代码已复制'),()=>toast('请手动选择复制','w'))}
-
-async function loadMods(){try{const d=await J('/api/mods');MODS=d.files||[];
-  $('#mList').innerHTML=MODS.length?`<div class="muted" style="margin-bottom:8px">目录：${esc(d.dir)}</div><table><tr><th>文件</th><th>大小</th><th>状态</th><th></th></tr>'+MODS.map(m=>`<tr><td>${esc(m.name)}</td><td class="muted">${mb(m.size)}</td><td>${m.disabled?'<span class="warn">已禁用</span>':'<span class="ok">启用</span>'}</td><td><button class="btn ghost" onclick="toggleMod('${esc(m.name)}',${m.disabled?0:1})">${m.disabled?'启用':'禁用'}</button> <button class="btn danger" onclick="delMod('${esc(m.name)}')">删除</button></td></tr>`).join('')+'</table>':`<div class="muted">实例 mods 目录为空。<br>目录：${esc(d.dir)}</div>`;
-}catch(e){}}
-function toggleMod(n,dis){post('/api/mod/toggle',{name:n,disable:dis?1:0}).then(()=>{loadMods();toast(dis?'已禁用':'已启用')}).catch(e=>toast(e.message,'e'))}
-function delMod(n){if(!confirm('删除 '+n+'？'))return;post('/api/mod/delete',{name:n}).then(loadMods).catch(e=>toast(e.message,'e'))}
-function mSearch(){const q=$('#mq').value.trim();if(!q)return;$('#mResult').innerHTML='<div class="muted">搜索中…</div>';
-  J('/api/modsearch?q='+encodeURIComponent(q)+'&loader='+$('#mLoader').value+'&limit=25').then(r=>{
-    $('#mResult').innerHTML=r.length?'<table><tr><th>名称</th><th>说明</th><th>下载</th><th></th></tr>'+r.map(h=>`<tr><td><b>${esc(h.title)}</b><div class="muted">${esc(h.slug)} · ${esc(h.author)}</div></td><td class="muted">${esc((h.description||'').slice(0,90))}</td><td>${num(h.downloads)}</td><td><button class="btn" onclick="mInstall('${esc(h.slug)}')">安装</button></td></tr>`).join('')+'</table>':'<div class="muted">没有匹配结果。</div>'}).catch(e=>$('#mResult').innerHTML=`<div class="err">${esc(e.message)}</div>`)}
-function mInstall(slug){const v=$('#lVer').value||prompt('目标游戏版本 ID？','1.21.4');if(!v)return;post('/api/modinstall',{project:slug,version:v,loader:$('#mLoader').value}).then(t=>{track(t.id);toast('开始下载 '+slug)}).catch(e=>toast(e.message,'e'))}
-
-function fillSelects(){
-  const opts=LOCAL.map(v=>`<option value="${esc(v.id)}">${esc(v.id)}${v.parent?'（'+esc(v.parent)+'）':''}</option>`).join('');
-  ['#lVer','#ldVer'].forEach(s=>{const el=$(s),old=el.value;el.innerHTML=opts||'<option value="">（先安装版本）</option>';if(old)el.value=old});
-  J('/api/account/list').then(a=>{const el=$('#lAcc');el.innerHTML=a.map(x=>`<option value="${esc(x.ID)}">${esc(x.Name)} · ${esc(x.Type)}${x.Current?' ←当前':''}</option>`).join('')||'<option value="">（无账号）</option>'}).catch(()=>{});
-  J('/api/paths').then(d=>{if(!$('#lDir').value)$('#lDir').value=d.game_dir}).catch(()=>{});
+/* ============ 顶栏 ============ */
+async function state(){
+  try{
+    var d=await get('/api/state');
+    el('hdrSub').textContent='v'+d.version+' · '+(d.mode==='full'?'图形版':'命令行版')+' · '+(d.portable?'便携模式':'标准模式');
+    var pa=el('pillAcc');
+    if(d.current&&d.current.name){pa.innerHTML='<span class="dot g"></span>'+esc(d.current.name)}else{pa.innerHTML='<span class="dot"></span>未登录'}
+    var pg=el('pillGame');
+    if(d.running&&d.game){pg.innerHTML='<span class="dot y"></span>游戏运行中 PID '+d.game.pid}else{pg.innerHTML='<span class="dot"></span>游戏未运行'}
+    el('pillDisk').innerHTML='<span class="dot"></span>磁盘 '+mb(d.disk_free);
+  }catch(e){}
 }
-function doLaunch(){const b=$('#lVer').value;if(!b)return toast('请先安装并选择版本','w');post('/api/launch',{version:b,account:$('#lAcc').value,ram:$('#lRam').value,server:$('#lSrv').value,dir:$('#lDir').value}).then(t=>{track(t.id);toast('正在准备启动…');setTimeout(()=>{state();loadLog()},2500)}).catch(e=>toast(e.message,'e'))}
-function doStop(){post('/api/stop').then(()=>{toast('已结束游戏进程');state()}).catch(e=>toast(e.message,'e'))}
-function showPlan(){post('/api/plan',{version:$('#lVer').value,ram:$('#lRam').value}).then(d=>{logShow('启动预览\n主类：'+d.main_class+'\n工作目录：'+d.work_dir+'\nJava：'+d.java+'\n\n'+d.args.join(' '))}).catch(e=>toast(e.message,'e'))}
-function logShow(t){$('#log').textContent=t}
-async function loadLog(manual){try{const d=await J('/api/log?since='+logSince);
-  if(d.lines&&d.lines.length){const el=$('#log');el.textContent+=d.lines.join('\n')+'\n';el.scrollTop=el.scrollHeight;logSince=d.total}
-  $('#logMeta').textContent=d.running?`运行中 PID ${d.pid}（${d.version}）`:(d.done&&d.total?`已退出${d.error?' — '+d.error:''}`:'');
+setInterval(state,4000);
+
+/* ============ 概览 ============ */
+async function refreshHome(){
   state();
-}catch(e){if(manual)toast(e.message,'e')}}
+  loadLocal(true);
+  try{
+    var mods=await get('/api/mods');
+    el('stMod').textContent=(mods.files||[]).length;
+    el('modDir').textContent=mods.dir;
+  }catch(e){}
+  try{var sv=await get('/api/saves');el('stSave').textContent=(sv.saves||[]).length}catch(e){}
+  try{var j=await get('/api/java');el('stJava').textContent=j.length}catch(e){}
+  try{var ag=await get('/api/agent/info');el('stTok').textContent=(ag.tokens||[]).filter(function(t){return !t.revoked}).length}catch(e){}
+  try{
+    var l=await get('/api/local');
+    el('stVer').textContent=l.length;
+    el('stPack').textContent=l.filter(function(x){return x.inherits_from||/pack|mr/i.test(x.id)}).length;
+  }catch(e){}
+  try{
+    var t=await get('/api/tasks');
+    var run=t.filter(function(x){return x.status==='running'||x.status==='pending'});
+    el('homeTasks').innerHTML=run.length?run.map(function(x){return taskRow(x)}).join(''):'<div class="empty">暂无任务</div>';
+  }catch(e){}
+  try{
+    var p=await get('/api/paths');
+    el('homePaths').innerHTML='数据目录 <kbd>'+esc(p.data_dir)+'</kbd><br>版本目录 <kbd>'+esc(p.versions)+'</kbd><br>默认实例 <kbd>'+esc(p.game_dir)+'</kbd><br>日志目录 <kbd>'+esc(p.logs)+'</kbd><br>'+(p.portable?'<span class="tag g">便携模式：数据与程序同目录</span>':'标准模式：数据位于系统配置目录');
+  }catch(e){}
+}
 
-async function loadCfg(){try{const c=await J('/api/settings');
-  $('#cWorkers').value=c.max_workers;$('#cSource').value=c.download_source;$('#cRam').value=c.default_ram;
-  $('#cJvm').value=c.extra_jvm_args||'';$('#cJava').value=c.java_path||'';$('#cInstance').value=c.instance||'';$('#cMs').value=c.microsoft_client_id||'';
-  const p=await J('/api/paths');
-  $('#about').innerHTML=`构建：v${esc(p.version)} ${esc(p.mode)} 版<br>运行环境：${esc(p.os_arch)} · ${esc(p.go)}<br>数据目录：<kbd>${esc(p.data_dir)}</kbd><br>版本目录：<kbd>${esc(p.versions)}</kbd><br>日志目录：<kbd>${esc(p.logs)}</kbd><br><br>NexLauncher 为开源启动器，不含 Minecraft 游戏文件；登录使用微软官方设备码流程，账号令牌仅保存在本机数据目录。`;
-  $('#homePaths').innerHTML=`数据 <kbd>${esc(p.data_dir)}</kbd><br>实例 <kbd>${esc(p.game_dir)}</kbd><br>${p.portable?'<span class="ok">便携模式：所有数据与 exe 同目录</span>':'标准模式：数据存于系统配置目录'}`;
-}catch(e){toast(e.message,'e')}}
-function saveCfg(){post('/api/settings',{max_workers:$('#cWorkers').value,download_source:$('#cSource').value,default_ram:$('#cRam').value,extra_jvm_args:$('#cJvm').value,java_path:$('#cJava').value,instance:$('#cInstance').value,microsoft_client_id:$('#cMs').value}).then(()=>{toast('设置已保存');loadLocal()}).catch(e=>toast(e.message,'e'))}
-function home(){state();loadLocal();loadMods();J('/api/java').then(j=>$('#stJava').textContent=j.length).catch(()=>{});J('/api/tasks').then(t=>{const r=t.filter(x=>x.status==='running');$('#homeTasks').innerHTML=r.length?r.map(x=>esc(x.title)).join('<br>'):'暂无任务'}).catch(()=>{})}
+/* ============ 任务进度 ============ */
+var WATCH={};
+function track(id,box){WATCH[id]={box:box||'tasks'};pollWatch()}
+function taskRow(x){
+  var pct=0;if(x.total>0)pct=Math.min(100,x.done/x.total*100);
+  var cls=x.status==='done'?'g':(x.status==='error'?'r':(x.status==='running'?'b':''));
+  var last=(x.log||[]).slice(-1)[0]||'';
+  return '<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><span>'+esc(x.title)+' <span class="tag '+cls+'">'+esc(x.status)+'</span></span><span class="dim">'+x.files_done+'/'+x.files+' 文件 · '+mb(x.done)+(x.total>0?' / '+mb(x.total):'')+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+(last?'<div class="dim mono" style="margin-top:3px">'+esc(last)+'</div>':'')+(x.error?'<div style="color:var(--err);font-size:12px;margin-top:3px">'+esc(x.error)+'</div>':'')+'</div>';
+}
+var pollTimer=null;
+async function pollWatch(){
+  if(pollTimer)return;
+  pollTimer=setInterval(async function(){
+    var ids=Object.keys(WATCH);
+    if(!ids.length){clearInterval(pollTimer);pollTimer=null;return}
+    for(var i=0;i<ids.length;i++){
+      var id=ids[i];
+      try{
+        var x=await get('/api/task?id='+encodeURIComponent(id));
+        var box=el(WATCH[id].box);
+        if(box){
+          var old=box.querySelector('.empty');if(old)old.remove();
+          var row=box.querySelector('[data-t='+id+']');
+          var div=document.createElement('div');
+          div.setAttribute('data-t',id);
+          div.innerHTML=taskRow(x);
+          if(row)row.replaceWith(div);else box.appendChild(div);
+        }
+        if(x.status==='done'){toast('完成：'+x.title);delete WATCH[id];loadLocal();loadAccounts()}
+        else if(x.status==='error'){toast(x.title+' 失败：'+(x.error||''),'e');delete WATCH[id]}
+      }catch(e){delete WATCH[id]}
+    }
+  },1500);
+}
 
-state();loadLocal();loadAccounts();setInterval(state,4000);
-setInterval(()=>{if($('.act[data-s=launch]')&&$('#autoLog').checked)loadLog()},1500);
+/* ============ 版本 ============ */
+var ONLINE=[],LOCAL=[];
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest?ev.target.closest('#verTab button'):null;
+  if(!b)return;
+  document.querySelectorAll('#verTab button').forEach(function(x){x.classList.remove('on')});
+  b.classList.add('on');
+  var v=b.getAttribute('data-v');
+  el('paneLocal').style.display=v==='local'?'':'none';
+  el('paneOnline').style.display=v==='online'?'':'none';
+  if(v==='online'&&!ONLINE.length)loadOnline();
+});
+async function loadLocal(home){
+  try{
+    LOCAL=await get('/api/local');
+    el('stVer').textContent=LOCAL.length;
+    if(home)return;
+    if(!LOCAL.length){el('localList').innerHTML='<div class="empty">还没有安装版本。切到「在线版本」挑一个点安装。</div>';return}
+    el('localList').innerHTML='<table><tr><th>版本</th><th>类型</th><th>Java</th><th>占用</th><th style="width:230px">操作</th></tr>'+LOCAL.map(function(v){
+      var tag=v.inherits_from?'<span class="tag b">加载器版</span>':'';
+      return '<tr><td><b>'+esc(v.id)+'</b> '+tag+'</td><td class="muted">'+esc(v.type||'-')+'</td><td>'+(v.java||'?')+'</td><td class="muted">'+mb(v.size)+'</td><td>'+
+        '<button class="btn sm" onclick="goAndUse(\''+esc(v.id)+'\')">启动</button> '+
+        '<button class="btn gh sm" onclick="doLoader2(\''+esc(v.id)+'\')">加模组</button> '+
+        '<button class="btn dg sm" onclick="uninstall(\''+esc(v.id)+'\')">删除</button></td></tr>';
+    }).join('')+'</table>';
+    fillVersionSelects();
+  }catch(e){if(!home)el('localList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function goAndUse(id){go('play');setTimeout(function(){el('lVer').value=id},50)}
+async function loadOnline(){
+  el('onlineList').innerHTML='<div class="skel">正在从 Mojang 官方获取版本列表…</div>';
+  try{ONLINE=await get('/api/versions');filterOnline()}
+  catch(e){el('onlineList').innerHTML='<div class="empty">获取失败：'+esc(e.message)+'<br>（需要联网；稍后可重试）</div>'}
+}
+function filterOnline(){
+  if(!ONLINE.length&&!el('paneOnline').style.display)return;
+  var q=(el('vFilter').value||'').trim(),all=el('vAll').checked;
+  var list=ONLINE.filter(function(v){return (all||v.type==='release')&&(!q||v.id.indexOf(q)>=0)}).slice(0,300);
+  if(!list.length){el('onlineList').innerHTML='<div class="empty">没有匹配的版本'+(all?'':'（勾上「快照/历史」看全部）')+'</div>';return}
+  el('onlineList').innerHTML='<table><tr><th>版本</th><th>类型</th><th>发布</th><th style="width:130px">操作</th></tr>'+list.map(function(v){
+    var act=v.installed?'<span class="tag g">已安装</span>':'<button class="btn sm" onclick="install(\''+esc(v.id)+'\')">安装</button>';
+    return '<tr><td><b>'+esc(v.id)+'</b></td><td class="muted">'+esc(v.type)+'</td><td class="dim">'+esc((v.release_time||'').slice(0,10))+'</td><td>'+act+'</td></tr>';
+  }).join('')+'</table><div class="dim" style="margin-top:8px">共显示 '+list.length+' 条（按需求可筛选）</div>';
+}
+function install(id){post('/api/install',{id:id}).then(function(t){track(t.id,'tasks');toast('开始安装 '+id)}).catch(function(e){toast(e.message,'e')})}
+function uninstall(id){if(!confirm('删除版本 '+id+'？已下载的文件会被移除。'))return;post('/api/uninstall',{id:id}).then(function(){toast('已删除 '+id);loadLocal()}).catch(function(e){toast(e.message,'e')})}
+function doLoader2(id){go('play');setTimeout(function(){el('ldVer').value=id;toast('已在右侧选择 '+id)},80)}
+
+/* ============ 整合包 ============ */
+async function pkInfo(){
+  var f=el('pkFile').value.trim();
+  if(!f){toast('请填写 .mrpack 路径','w');return}
+  el('pkInfo').innerHTML='<div class="skel">解析中…</div>';
+  try{
+    var m=await get('/api/modpack/info?file='+encodeURIComponent(f));
+    el('pkInfo').innerHTML='<div class="grid g4">'+
+      '<div class="stat"><b style="font-size:14px;background:none;-webkit-text-fill-color:var(--tx);color:var(--tx)">'+esc(m.name)+'</b><span>整合包名称</span></div>'+
+      '<div class="stat"><b>'+esc(m.mc_version||'?')+'</b><span>Minecraft</span></div>'+
+      '<div class="stat"><b>'+esc(m.loader||'无')+'</b><span>加载器</span></div>'+
+      '<div class="stat"><b>'+num(m.file_count)+'</b><span>模组文件 · '+mb(m.total_bytes)+'</span></div></div>'+
+      '<div class="dim" style="margin-top:8px">将安装为版本：<kbd>'+esc(m.install_as)+'</kbd>'+(m.skip_unsupported?'　（跳过仅服务端文件 '+m.skip_unsupported+' 个）':'')+'</div>';
+  }catch(e){el('pkInfo').innerHTML='<div style="color:var(--err)">'+esc(e.message)+'</div>'}
+}
+async function pkImport(){
+  var f=el('pkFile').value.trim();
+  if(!f){toast('请填写 .mrpack 路径','w');return}
+  if(!confirm('导入整合包需要先联网安装基础版本与全部模组，可能耗时较久且占用数 GB 空间。继续？'))return;
+  try{
+    var t=await post('/api/modpack/import',{file:f,as:el('pkAs').value.trim(),overwrite:el('pkForce').checked?'1':''});
+    track(t.id,'packTasks');toast('整合包导入已开始');
+  }catch(e){toast(e.message,'e')}
+}
+async function pkExport(){
+  var v=el('pkExpVer').value;
+  if(!v){toast('没有可导出的已装版本','w');return}
+  if(!confirm('把当前实例的 mods 与配置导出为 .mrpack？'))return;
+  try{
+    var r=await post('/api/modpack/export',{version:v,name:el('pkExpName').value.trim()});
+    track(r.task.id,'packTasks');el('pkExpOut').textContent='输出位置：'+r.out;
+  }catch(e){toast(e.message,'e')}
+}
+
+/* ============ 模组 ============ */
+async function mSearch(){
+  var q=el('mq').value.trim();
+  if(!q){toast('输入关键词再搜索','w');return}
+  el('mResult').innerHTML='<div class="skel">在 Modrinth 搜索中…</div>';
+  try{
+    var r=await get('/api/modsearch?q='+encodeURIComponent(q)+'&loader='+encodeURIComponent(el('mLoader').value));
+    if(!r.length){el('mResult').innerHTML='<div class="empty">没有匹配结果</div>';return}
+    el('mResult').innerHTML='<table><tr><th>模组</th><th>下载量</th><th style="width:90px">操作</th></tr>'+r.map(function(h){
+      return '<tr><td><b>'+esc(h.title)+'</b> <span class="dim">'+esc(h.slug)+'</span><br><span class="dim">'+esc((h.description||'').slice(0,90))+'</span></td><td class="muted">'+num(h.downloads)+'</td><td><button class="btn sm" onclick="mInstall(\''+esc(h.slug)+'\',\''+esc(h.title)+'\')">安装</button></td></tr>';
+    }).join('')+'</table>';
+  }catch(e){el('mResult').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+async function mInstall(slug,title){
+  var v=el('lVer').value;
+  if(!v){toast('先在「启动游戏」页选择目标版本','w');return}
+  try{
+    var r=await post('/api/modinstall',{project:slug,version:v,loader:el('mLoader').value});
+    track(r.task.id||r.id,'modTasks');toast('开始下载 '+(title||slug));
+  }catch(e){toast(e.message,'e')}
+}
+async function loadMods(){
+  try{
+    var d=await get('/api/mods');
+    el('modDir').textContent=d.dir;
+    var files=d.files||[];
+    el('stMod').textContent=files.length;
+    if(!files.length){el('mList').innerHTML='<div class="empty">当前实例还没有模组</div>';return}
+    el('mList').innerHTML='<table><tr><th>文件</th><th>大小</th><th>状态</th><th style="width:150px">操作</th></tr>'+files.map(function(m){
+      var nm=esc(m.name);
+      return '<tr><td class="mono" style="font-size:12px">'+nm+'</td><td class="muted">'+mb(m.size)+'</td><td>'+(m.disabled?'<span class="tag y">已禁用</span>':'<span class="tag g">启用</span>')+'</td><td>'+
+        '<button class="btn gh sm" onclick="toggleMod(\''+nm+'\','+(m.disabled?0:1)+')">'+(m.disabled?'启用':'禁用')+'</button> '+
+        '<button class="btn dg sm" onclick="delMod(\''+nm+'\')">删除</button></td></tr>';
+    }).join('')+'</table>';
+  }catch(e){el('mList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function toggleMod(n,dis){post('/api/mod/toggle',{name:n,disable:dis}).then(function(){toast(dis?'已禁用':'已启用');loadMods()}).catch(function(e){toast(e.message,'e')})}
+function delMod(n){if(!confirm('删除模组 '+n+'？'))return;post('/api/mod/delete',{name:n}).then(loadMods).catch(function(e){toast(e.message,'e')})}
+
+/* ============ 存档 ============ */
+var SAVE_CUR='';
+async function loadSaves(){
+  try{
+    var d=await get('/api/saves');
+    var list=d.saves||[];
+    el('stSave').textContent=list.length;
+    if(!list.length){el('saveList').innerHTML='<div class="empty">当前实例还没有存档（进一次游戏就会生成）</div>';return}
+    el('saveList').innerHTML='<div class="dim" style="margin-bottom:8px">'+esc(d.dir)+'</div><table><tr><th>世界</th><th>大小</th><th>最后游玩</th><th style="width:110px">操作</th></tr>'+list.map(function(s){
+      var nm=esc(s.folder);
+      return '<tr><td><b>'+esc(s.name)+'</b>'+(s.hardcore?' <span class="tag r">硬核</span>':'')+'<br><span class="dim mono">'+esc(s.folder)+'</span></td><td class="muted">'+esc(s.size)+'</td><td class="muted">'+ts(s.last_played)+'</td><td><button class="btn sm" onclick="saveBackup(\''+nm+'\')">备份</button></td></tr>';
+    }).join('')+'</table>';
+  }catch(e){el('saveList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function saveBackup(w){
+  var note=prompt('给这次备份写个备注（可留空）：','');
+  if(note===null)return;
+  post('/api/saves/backup',{world:w,note:note}).then(function(b){toast('已备份：'+b.id);loadBackups()}).catch(function(e){toast(e.message,'e')})
+}
+async function loadBackups(){
+  try{
+    var list=await get('/api/saves/backups');
+    if(!list.length){el('bkList').innerHTML='<div class="empty">还没有备份快照。在上方对存档点「备份」。</div>';return}
+    el('bkList').innerHTML='<table><tr><th>快照</th><th>世界</th><th>大小</th><th>时间</th><th>备注</th><th style="width:160px">操作</th></tr>'+list.map(function(b){
+      return '<tr><td class="mono" style="font-size:12px">'+esc(b.id)+'</td><td>'+esc(b.world)+'</td><td class="muted">'+mb(b.bytes)+'</td><td class="muted">'+ts(b.created)+'</td><td class="dim">'+esc(b.note||'')+'</td><td>'+
+        '<button class="btn gh sm" onclick="saveRestore(\''+esc(b.world)+'\',\''+esc(b.id)+'\')">回滚</button> '+
+        '<button class="btn dg sm" onclick="saveDel(\''+esc(b.id)+'\')">删除</button></td></tr>';
+    }).join('')+'</table>';
+  }catch(e){el('bkList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function saveRestore(w,id){if(!confirm('把存档「'+w+'」回滚到快照 '+id+'？当前状态会被覆盖（系统会先自动备份当前）。'))return;post('/api/saves/restore',{world:w,backup:id,confirm:'1'}).then(function(r){toast('已回滚，当前状态自动备份为 '+r.auto_backup);loadSaves();loadBackups()}).catch(function(e){toast(e.message,'e')})}
+function saveDel(id){if(!confirm('删除快照 '+id+'？不可恢复。'))return;post('/api/saves/delete',{backup:id,confirm:'1'}).then(loadBackups).catch(function(e){toast(e.message,'e')})}
+
+/* ============ 服务端 ============ */
+async function svInstall(){
+  var v=el('svVer').value.trim();
+  if(!v){toast('填写版本 ID','w');return}
+  try{var t=await post('/api/server/install',{version:v,name:el('svName').value.trim(),ram:el('svRam').value});track(t.id,'tasks');toast('服务端下载开始');setTimeout(loadServers,8000)}catch(e){toast(e.message,'e')}
+}
+async function loadServers(){
+  try{
+    var list=await get('/api/servers');
+    if(!list.length){el('svList').innerHTML='<div class="empty">还没有服务端，在上方输入版本下载。</div>';return}
+    el('svList').innerHTML='<table><tr><th>实例</th><th>EULA</th><th>大小</th><th>状态</th><th style="width:240px">操作</th></tr>'+list.map(function(s){
+      var nm=esc(s.name);
+      var st=s.running?'<span class="tag y">运行中 PID '+s.pid+'</span>':(s.runnable?'<span class="tag">就绪</span>':'<span class="tag r">缺 jar</span>');
+      var btns='';
+      if(!s.eula)btns+='<button class="btn sm" onclick="svAccept(\''+nm+'\')">同意EULA</button> ';
+      else if(s.running)btns+='<button class="btn gh sm" onclick="svStop(\''+nm+'\')">停止</button> ';
+      else btns+='<button class="btn sm" onclick="svRun(\''+nm+'\')">开服</button> ';
+      btns+='<button class="btn dg sm" onclick="svDel(\''+nm+'\')">删除</button>';
+      return '<tr><td><b>'+nm+'</b></td><td>'+(s.eula?'<span class="tag g">已同意</span>':'<span class="tag y">未同意</span>')+'</td><td class="muted">'+mb(s.bytes)+'</td><td>'+st+'</td><td>'+btns+'</td></tr>';
+    }).join('')+'</table>';
+  }catch(e){el('svList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function svAccept(n){if(!confirm('开服代表你已阅读并同意 Mojang EULA（account.mojang.com/documents/minecraft_eula）。同意？'))return;post('/api/server/accept',{name:n,confirm:'1'}).then(function(){toast('已同意 EULA');loadServers()}).catch(function(e){toast(e.message,'e')})}
+function svRun(n){post('/api/server/run',{name:n}).then(function(){toast('服务端已启动（前台日志见进程窗口）');loadServers()}).catch(function(e){toast(e.message,'e')})}
+function svStop(n){post('/api/server/stop',{name:n}).then(loadServers).catch(function(e){toast(e.message,'e')})}
+function svDel(n){if(!confirm('删除服务端 '+n+' 整个目录？世界数据也会删掉，不可恢复！'))return;post('/api/server/delete',{name:n,confirm:'1'}).then(loadServers).catch(function(e){toast(e.message,'e')})}
+async function doPing(){
+  var a=el('pingAddr').value.trim();
+  if(!a){toast('输入服务器地址','w');return}
+  el('pingOut').innerHTML='<div class="skel">探测中…</div>';
+  try{
+    var st=await get('/api/ping?server='+encodeURIComponent(a));
+    if(!st.online){el('pingOut').innerHTML='<span class="tag r">离线</span> <span class="muted">'+esc(st.error||'无法连接')+'</span>';return}
+    el('pingOut').innerHTML='<span class="tag g">在线</span> <span class="muted">延迟 '+st.latency_ms+'ms · 版本 '+esc(st.version||'?')+' · 玩家 '+st.players_online+'/'+st.players_max+'</span><br><span class="dim">'+esc(st.motd||'')+'</span>';
+  }catch(e){el('pingOut').innerHTML='<span class="tag r">失败</span> <span class="muted">'+esc(e.message)+'</span>'}
+}
+
+/* ============ 启动 ============ */
+async function fillVersionSelects(){
+  if(!LOCAL.length){try{LOCAL=await get('/api/local')}catch(e){}}
+  var opts=LOCAL.map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.id)+'</option>'}).join('');
+  ['lVer','ldVer','pkExpVer'].forEach(function(id){
+    var s=el(id);if(!s)return;var old=s.value;s.innerHTML=opts||'<option value="">（先安装版本）</option>';if(old)s.value=old;
+  });
+  try{
+    var a=await get('/api/account/list');
+    var sel=el('lAcc');
+    sel.innerHTML=a.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.type)+(x.current?' ←当前':'')+'</option>'}).join('')||'<option value="">（无账号，先去账号页添加）</option>';
+  }catch(e){}
+}
+function doLaunch(){
+  var v=el('lVer').value;
+  if(!v){toast('先选择一个已安装的版本','w');go('ver');return}
+  post('/api/launch',{version:v,account:el('lAcc').value,ram:el('lRam').value,server:el('lSrv').value.trim()}).then(function(t){
+    track(t.id,'tasks');toast('正在准备启动…');logSince=0;
+    setTimeout(function(){state();loadLog()},2500);
+  }).catch(function(e){toast(e.message,'e')})
+}
+function doStop(){post('/api/stop',{}).then(function(){toast('已结束游戏');state()}).catch(function(e){toast(e.message,'e')})}
+function doLoader(){
+  var k=el('ldKind').value,v=el('ldVer').value;
+  if(!v){toast('先安装一个原版','w');return}
+  post('/api/loader',{kind:k,version:v}).then(function(t){track(t.id,'ldOut');el('ldOut').textContent='安装中，进度见「版本」页。完成后会出现 '+v+'-'+k+' 版本。'}).catch(function(e){toast(e.message,'e')})
+}
+async function showPlan(){
+  var v=el('lVer').value;
+  if(!v){toast('先选择版本','w');return}
+  try{
+    var p=await get('/api/plan?version='+encodeURIComponent(v)+'&ram='+el('lRam').value);
+    el('log').textContent='主类：'+p.main_class+'\nJava：'+p.java+'\n\n'+(p.args||[]).join(' ');
+    toast('启动命令已生成到日志区');
+  }catch(e){toast(e.message,'e')}
+}
+var logSince=0;
+async function loadLog(){
+  try{
+    var d=await get('/api/log?since='+logSince);
+    if(d.lines&&d.lines.length){
+      var box=el('log');
+      box.textContent+=d.lines.join('\n')+'\n';
+      box.scrollTop=box.scrollHeight;
+      logSince=d.total;
+    }
+    state();
+  }catch(e){}
+}
+function clearLog(){el('log').textContent='';}
+setInterval(function(){var on=document.querySelector('.page[data-p=play].on');if(on&&el('autoLog').checked)loadLog()},1600);
+
+/* ============ 账号 ============ */
+async function loadAccounts(){
+  try{
+    var a=await get('/api/account/list');
+    el('stAccN').textContent=a.length;
+    if(!a.length){el('accList').innerHTML='<div class="empty">还没有账号</div>';return}
+    el('accList').innerHTML='<table><tr><th>名称</th><th>类型</th><th>UUID</th><th>状态</th><th style="width:160px">操作</th></tr>'+a.map(function(x){
+      return '<tr><td><b>'+esc(x.name)+'</b></td><td>'+(x.type==='microsoft'?'<span class="tag g">正版</span>':'<span class="tag">离线</span>')+'</td><td class="dim mono" style="font-size:11px">'+esc(x.uuid||'')+'</td><td>'+(x.current?'<span class="tag g">使用中</span>':(x.valid?'<span class="muted">可用</span>':'<span class="tag y">需重登</span>'))+'</td><td>'+
+        (x.current?'':'<button class="btn gh sm" onclick="useAcc(\''+esc(x.id)+'\')">切换</button> ')+
+        '<button class="btn dg sm" onclick="delAcc(\''+esc(x.id)+'\')">删除</button></td></tr>';
+    }).join('')+'</table>';
+  }catch(e){el('accList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function addOffline(){
+  var n=el('offName').value.trim();
+  if(!n){toast('输入游戏名','w');return}
+  post('/api/account/offline',{name:n}).then(function(){el('offName').value='';loadAccounts();state();toast('已添加 '+n)}).catch(function(e){toast(e.message,'e')})
+}
+function useAcc(id){post('/api/account/use',{id:id}).then(function(){loadAccounts();state()}).catch(function(e){toast(e.message,'e')})}
+function delAcc(id){if(!confirm('删除该账号？'))return;post('/api/account/remove',{id:id}).then(function(){loadAccounts();state()}).catch(function(e){toast(e.message,'e')})}
+var msTimer=null;
+async function msStart(){
+  try{
+    var d=await post('/api/account/microsoft',{});
+    el('msCode').textContent=d.user_code;
+    el('msUri').href=d.uri;el('msUri').textContent=d.uri;
+    el('msBar').style.width='10%';el('msState').textContent='等待你在浏览器完成授权…';
+    el('msModal').classList.add('on');
+    msTimer=setInterval(msPoll,3000);
+  }catch(e){toast(e.message,'e')}
+}
+async function msPoll(){
+  try{
+    var d=await get('/api/account/microsoft/poll');
+    var w=parseFloat(el('msBar').style.width)||10;
+    el('msBar').style.width=Math.min(90,w+7)+'%';
+  }catch(e){
+    clearInterval(msTimer);
+    el('msBar').style.width='100%';
+    el('msState').innerHTML='<span style="color:var(--err)">'+esc(e.message)+'</span>';
+    setTimeout(function(){msCancel();loadAccounts();state()},2200);
+  }
+}
+function msCancel(){clearInterval(msTimer);closeModal('msModal')}
+
+/* ============ AI 接入 ============ */
+var AGENT=null,CURKEY='',cfgCache='';
+function aiScopesUI(){
+  if(!AGENT)return;
+  el('tkScopes').innerHTML=(AGENT.scopes||[]).map(function(sc){
+    return '<label class="chk'+(sc.risky?' risk':'')+'" data-sc="'+sc.scope+'"><input type="checkbox" value="'+sc.scope+'" '+(sc.scope==='read'?'checked':'')+' onchange="this.parentNode.classList.toggle(\'on\',this.checked)">'+sc.scope+(sc.risky?' ⚠':'')+'</label>';
+  }).join('');
+  document.querySelectorAll('#tkScopes input').forEach(function(i){i.parentNode.classList.toggle('on',i.checked)});
+}
+async function loadAgent(){
+  try{
+    AGENT=await get('/api/agent/info');
+    el('aiPort').value=AGENT.port;
+    var st=el('aiStatus');
+    if(AGENT.enabled){st.innerHTML='<span class="tag g">运行中</span> 接口地址 <kbd>'+esc(AGENT.base||('http://127.0.0.1:'+AGENT.port))+'</kbd> <span class="dim">仅本机 127.0.0.1 可访问</span>'}
+    else{st.innerHTML='<span class="tag y">未启用</span> '+(AGENT.error?esc(AGENT.error):'')+' <span class="dim">（启动器界面运行时接口随程序开启；若端口冲突请修改后重启）</span>'}
+    aiScopesUI();
+    loadTokens();
+  }catch(e){el('aiStatus').innerHTML='<span class="tag r">读取失败</span> '+esc(e.message)}
+}
+function preset(name){
+  var ps=AGENT&&AGENT.presets?AGENT.presets[name]:null;
+  if(!ps){toast('预置不存在','w');return}
+  document.querySelectorAll('#tkScopes input').forEach(function(i){i.checked=ps.indexOf(i.value)>=0;i.parentNode.classList.toggle('on',i.checked)});
+}
+function picked(){
+  return Array.prototype.slice.call(document.querySelectorAll('#tkScopes input:checked')).map(function(i){return i.value});
+}
+async function issueToken(){
+  var sc=picked();
+  if(!sc.length){toast('至少勾选一个权限','w');return}
+  try{
+    var t=await post('/api/agent/token',{name:el('tkName').value.trim(),scopes:sc.join(','),days:el('tkDays').value||'0'});
+    CURKEY=t.key;
+    el('tkSecret').textContent=t.key;
+    el('tkModal').classList.add('on');
+    loadTokens();
+  }catch(e){toast(e.message,'e')}
+}
+async function loadTokens(){
+  if(!el('tkList'))return;
+  try{
+    var list=await get('/api/agent/info');
+    var tk=list.tokens||[];
+    el('stTok').textContent=tk.filter(function(t){return !t.revoked}).length;
+    if(!tk.length){el('tkList').innerHTML='<div class="empty">还没有令牌</div>';return}
+    el('tkList').innerHTML='<table><tr><th>名称</th><th>权限</th><th>前缀</th><th>状态</th><th>使用</th><th style="width:210px">操作</th></tr>'+tk.map(function(t){
+      var stt=t.revoked?'<span class="tag r">已撤销</span>':(t.expires&&new Date(t.expires)<new Date()?'<span class="tag y">已过期</span>':'<span class="tag g">有效</span>');
+      return '<tr><td><b>'+esc(t.name)+'</b><br><span class="dim mono">'+esc(t.id)+'</span></td><td class="dim">'+(t.scopes||[]).map(esc).join(', ')+'</td><td class="mono dim">'+esc(t.prefix||'')+'</td><td>'+stt+'</td><td class="muted">'+num(t.use_count)+' 次</td><td>'+
+        (t.revoked?'':'<button class="btn gh sm" onclick="viewSkill(\''+esc(t.id)+'\')">技能文本</button> <button class="btn dg sm" onclick="revokeTk(\''+esc(t.id)+'\')">撤销</button>')+
+        '</td></tr>';
+    }).join('')+'</table>';
+  }catch(e){el('tkList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function revokeTk(id){if(!confirm('撤销该令牌？立即失效且不可恢复。'))return;post('/api/agent/config',{id:id,revoke:'1'}).then(function(){toast('已撤销');loadTokens()}).catch(function(e){toast(e.message,'e')})}
+async function viewSkill(id){
+  try{
+    var d=await get('/api/agent/skill?id='+encodeURIComponent(id));
+    var base=AGENT&&AGENT.base?('http://127.0.0.1:'+AGENT.port):'';
+    cfgCache=d.skill+'\n\n---\nBase URL: '+base+'\nNEX_TOKEN: '+(CURKEY||'（令牌原文已丢失，请撤销本令牌重新签发，签发弹窗内会给出完整配置块）')+'\n';
+    el('skText').textContent=d.skill;
+    el('skModal').classList.add('on');
+  }catch(e){toast(e.message,'e')}
+}
+function copyConfig(){if(!cfgCache){toast('先点某条令牌的「技能文本」','w');return}copyText(cfgCache,'配置块已复制（含令牌，注意保密）')}
+function setPort(){post('/api/agent/port',{port:el('aiPort').value}).then(function(){toast('端口已保存，重启启动器后生效')}).catch(function(e){toast(e.message,'e')})}
+
+/* ============ 设置与诊断 ============ */
+async function loadCfg(){
+  try{
+    var c=await get('/api/settings');
+    el('cWorkers').value=c.max_workers;el('cSource').value=c.download_source;
+    el('cRam').value=c.default_ram;el('cJvm').value=c.extra_jvm_args||'';
+    el('cJava').value=c.java_path||'';el('cInstance').value=c.instance||'';el('cMs').value=c.microsoft_client_id||'';
+    var p=await get('/api/paths');
+    el('about').innerHTML='构建 v'+esc(p.version)+'（'+esc(p.mode)+'）· '+esc(p.os_arch)+' · '+esc(p.go)+'<br><span class="dim">游戏数据与账号令牌只存本机；下载走 Mojang 官方接口。全部功能 CLI 与界面等价。</span>';
+  }catch(e){}
+}
+function saveCfg(){
+  post('/api/settings',{max_workers:el('cWorkers').value,download_source:el('cSource').value,default_ram:el('cRam').value,extra_jvm_args:el('cJvm').value,java_path:el('cJava').value,instance:el('cInstance').value,microsoft_client_id:el('cMs').value}).then(function(){toast('设置已保存')}).catch(function(e){toast(e.message,'e')})
+}
+async function runDoctor(){
+  el('doctorOut').innerHTML='<div class="skel">体检中…</div>';
+  try{
+    var d=await get('/api/doctor');
+    el('doctorOut').innerHTML='<table><tr><th>级别</th><th>项目</th><th>说明 / 建议</th></tr>'+d.findings.map(function(f){
+      var tg=f.level==='ok'?'<span class="tag g">正常</span>':(f.level==='warn'?'<span class="tag y">注意</span>':'<span class="tag r">问题</span>');
+      return '<tr><td>'+tg+'</td><td>'+esc(f.title)+'</td><td class="muted">'+esc(f.detail)+(f.fix?'<br><span style="color:var(--ac2)">→ '+esc(f.fix)+'</span>':'')+'</td></tr>';
+    }).join('')+'</table>'+(d.ok?'<div class="tag g" style="margin-top:8px">体检通过</div>':'<div class="tag r" style="margin-top:8px">存在需要处理的问题</div>');
+  }catch(e){el('doctorOut').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+async function runCrash(){
+  el('crashOut').innerHTML='<div class="skel">查找崩溃报告…</div>';
+  try{
+    var d=await get('/api/doctor/crash');
+    var a=d.analysis;
+    el('crashOut').innerHTML='<div class="muted">报告：<span class="mono" style="font-size:11px">'+esc(d.file)+'</span></div>'+
+      '<div class="tag b" style="margin:8px 0">'+esc(a.category)+'</div><div class="muted">'+esc(a.summary||'无摘要')+'</div>'+
+      (a.causes&&a.causes.length?'<div style="margin-top:10px"><b>可能原因</b><ul style="margin-left:18px">'+a.causes.map(function(c){return '<li class="muted">'+esc(c)+'</li>'}).join('')+'</ul></div>':'')+
+      (a.fixes&&a.fixes.length?'<div><b>建议处理</b><ul style="margin-left:18px">'+a.fixes.map(function(c){return '<li style="color:var(--ac2)">'+esc(c)+'</li>'}).join('')+'</ul></div>':'')+
+      (a.mods&&a.mods.length?'<div class="dim">涉及模组：'+a.mods.map(esc).join('、')+'</div>':'');
+  }catch(e){el('crashOut').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+
+/* ============ 启动 ============ */
+refreshHome();loadLocal();loadAccounts();state();
 </script>
 </body>
 </html>
